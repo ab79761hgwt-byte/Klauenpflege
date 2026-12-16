@@ -1,0 +1,2804 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KlauenProfi – Digitale Klauenpflege & Herdenmanagement</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        forest: {
+                            50: '#f2f7f4',
+                            100: '#dfece4',
+                            200: '#c0d9cb',
+                            300: '#94beaa',
+                            400: '#649d83',
+                            500: '#438167',
+                            600: '#326651',
+                            700: '#295242',
+                            800: '#224236',
+                            900: '#1c372d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .hoof-zone {
+            transition: all 0.18s ease;
+            cursor: pointer;
+        }
+        .hoof-zone:hover {
+            filter: brightness(0.95);
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-24 md:pb-12 flex flex-col">
+
+    <!-- ========================================== -->
+    <!-- HEADER & NAVIGATION                        -->
+    <!-- ========================================== -->
+    <header class="bg-forest-900 text-white shadow-md sticky top-0 z-30 border-b border-forest-800">
+        <div class="max-w-6xl mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-3">
+            <!-- Logo & Betriebsname -->
+            <button type="button" onclick="switchTab('dashboard')" class="flex items-center gap-3 text-left group focus:outline-none">
+                <div class="w-10 h-10 rounded-xl bg-forest-700 border border-forest-500 flex items-center justify-center shadow-inner shrink-0 group-hover:bg-forest-600 transition">
+                    <svg class="w-6 h-6 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22c-3.5 0-6-2.5-6-6.5 0-3.2 2-7.5 4.5-11.5.4-.6 1.1-.6 1.1.1V15c0 .6.4 1 1 1s1-.4 1-1V4.1c0-.7.7-.7 1.1-.1C17 8 18 12.3 18 15.5c0 4-2.5 6.5-6 6.5z"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-lg tracking-tight leading-none">KlauenProfi</span>
+                        <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-forest-800 text-emerald-300 border border-forest-700">Team-Sync</span>
+                    </div>
+                    <p id="header-farm-name" class="text-xs text-forest-200 truncate max-w-[180px] sm:max-w-[240px] mt-0.5">Milchviehbetrieb Sonnengrund</p>
+                </div>
+            </button>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden md:flex items-center gap-1.5">
+                <button type="button" onclick="switchTab('dashboard')" id="nav-desk-dashboard" class="px-3.5 py-2 rounded-xl font-bold text-sm flex items-center gap-2 transition">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                    <span>Übersicht</span>
+                </button>
+                <button type="button" onclick="switchTab('herd')" id="nav-desk-herd" class="px-3.5 py-2 rounded-xl font-semibold text-sm flex items-center gap-2 transition">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
+                    <span>Bestandsbuch</span>
+                </button>
+                <button type="button" onclick="switchTab('doc')" id="nav-desk-doc" class="px-3.5 py-2 rounded-xl font-semibold text-sm flex items-center gap-2 transition">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+                    <span>Pflege erfassen</span>
+                </button>
+                <button type="button" onclick="switchTab('tasks')" id="nav-desk-tasks" class="px-3.5 py-2 rounded-xl font-semibold text-sm flex items-center gap-2 transition relative">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                    <span>Aufgaben</span>
+                    <span id="badge-desk-tasks" class="hidden bg-rose-500 text-white text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+                </button>
+                <button type="button" onclick="switchTab('settings')" id="nav-desk-settings" class="px-3.5 py-2 rounded-xl font-semibold text-sm flex items-center gap-2 transition">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <span>Optionen</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-20 right-4 left-4 sm:left-auto sm:w-96 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- ========================================== -->
+    <!-- MAIN CONTENT CONTAINER                     -->
+    <!-- ========================================== -->
+    <main class="max-w-6xl w-full mx-auto px-3 sm:px-5 pt-4 sm:pt-6 flex-1">
+
+        <!-- ========================================== -->
+        <!-- TAB 0: STARTSEITE / GRUPPEN-ÜBERSICHT      -->
+        <!-- ========================================== -->
+        <section id="view-dashboard" class="space-y-5">
+            <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-forest-700">Herdenstruktur & Klauengesundheit</span>
+                        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">Gruppenanteile im Bestand</h1>
+                    </div>
+
+                    <!-- Umschalter für Gruppen-Ansicht -->
+                    <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200 self-start sm:self-auto">
+                        <button type="button" onclick="setDashboardChartMode('STATUS')" id="chart-mode-STATUS" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-forest-800 text-white shadow-sm transition">
+                            Pflegestatus
+                        </button>
+                        <button type="button" onclick="setDashboardChartMode('LACTATION')" id="chart-mode-LACTATION" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+                            Laktationsgruppen
+                        </button>
+                        <button type="button" onclick="setDashboardChartMode('BREED')" id="chart-mode-BREED" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+                            Rassen
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grafik-Container: Donut-SVG + Prozentbalken -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center py-1">
+                    <!-- Interaktives SVG Donut-Diagramm -->
+                    <div class="lg:col-span-5 flex flex-col items-center justify-center">
+                        <div class="relative w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center">
+                            <svg id="dashboard-donut-svg" viewBox="0 0 220 220" class="w-full h-full -rotate-90 overflow-visible"></svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-6">
+                                <span id="donut-center-value" class="text-4xl font-extrabold text-slate-900 leading-none">0</span>
+                                <span id="donut-center-label" class="text-xs font-bold uppercase tracking-wider text-slate-500 mt-1.5">Rinder gesamt</span>
+                            </div>
+                        </div>
+                        <p id="dashboard-chart-hint" class="text-xs text-slate-500 mt-2 text-center">
+                            Tipp: Gruppe anklicken, um direkt ins gefilterte Bestandsbuch zu wechseln
+                        </p>
+                    </div>
+
+                    <!-- Gruppen-Balken & Anteilsliste -->
+                    <div id="dashboard-groups-bars" class="lg:col-span-7 space-y-3"></div>
+                </div>
+
+                <!-- Behandlungsanteile der ausgewählten Gruppe -->
+                <div id="dashboard-group-treatments" class="border-t border-slate-200 pt-5 space-y-3"></div>
+            </div>
+
+            <!-- Schnellzugriffe -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <button type="button" onclick="switchTab('doc')" class="bg-forest-800 hover:bg-forest-700 active:bg-forest-900 text-white p-4 rounded-2xl shadow-sm flex items-center justify-between transition text-left">
+                    <div class="flex items-center gap-3.5">
+                        <div class="bg-forest-700 p-2.5 rounded-xl border border-forest-600 shrink-0">
+                            <svg class="w-6 h-6 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+                        </div>
+                        <div>
+                            <div class="font-extrabold text-base">Pflege erfassen</div>
+                            <div class="text-xs text-forest-200">Befund am Klauenschema</div>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-forest-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+
+                <button type="button" onclick="switchTab('tasks')" class="bg-white hover:border-amber-400 border border-slate-200 p-4 rounded-2xl shadow-sm flex items-center justify-between transition text-left">
+                    <div class="flex items-center gap-3.5">
+                        <div class="bg-amber-100 p-2.5 rounded-xl text-amber-700 shrink-0">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                        </div>
+                        <div>
+                            <div class="font-extrabold text-base text-slate-900 flex items-center gap-2 flex-wrap">
+                                <span>Aufgaben</span>
+                                <span id="dash-quick-tasks-count" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">0</span>
+                            </div>
+                            <div class="text-xs text-slate-500">Verbände & Kontrollen</div>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+
+                <button type="button" onclick="openFilteredHerd('ALL')" class="bg-white hover:border-forest-600 border border-slate-200 p-4 rounded-2xl shadow-sm flex items-center justify-between transition text-left">
+                    <div class="flex items-center gap-3.5">
+                        <div class="bg-forest-50 p-2.5 rounded-xl text-forest-800 border border-forest-200 shrink-0">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
+                        </div>
+                        <div>
+                            <div class="font-extrabold text-base text-slate-900">Bestandsbuch</div>
+                            <div class="text-xs text-slate-500">Tierliste, Import & Historie</div>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 1: BESTANDSBUCH (KOMPAKTE LISTE)       -->
+        <!-- ========================================== -->
+        <section id="view-herd" class="hidden space-y-4">
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        <input type="text" id="herd-search" oninput="renderHerdList()" placeholder="Suche nach Ohrmarke (XX XXX) oder Halsbandnummer..." 
+                               class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-forest-600 focus:bg-white transition">
+                    </div>
+                    <div class="flex gap-2 shrink-0">
+                        <button type="button" onclick="openCsvImportModal()" class="flex-1 sm:flex-none bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 border border-slate-300 font-bold px-4 py-3 rounded-xl flex items-center justify-center gap-2 transition">
+                            <svg class="w-5 h-5 text-forest-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 12v6"/><path d="m15 15-3-3-3 3"/></svg>
+                            <span>CSV-Import</span>
+                        </button>
+                        <button type="button" onclick="openAddAnimalModal()" class="flex-1 sm:flex-none bg-forest-800 hover:bg-forest-700 active:bg-forest-900 text-white font-bold px-5 py-3 rounded-xl flex items-center justify-center gap-2 shadow-sm transition">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                            <span>Neues Tier</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Status Filter Pills & Trefferanzahl -->
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div id="herd-filter-bar" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                        <button type="button" onclick="setHerdFilter('ALL')" data-filter="ALL" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-forest-800 text-white shrink-0">Alle Tiere</button>
+                        <button type="button" onclick="setHerdFilter('DUE')" data-filter="DUE" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">Nachbehandlung fällig</button>
+                        <button type="button" onclick="setHerdFilter('TREATMENT')" data-filter="TREATMENT" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">In Behandlung</button>
+                        <button type="button" onclick="setHerdFilter('HEALTHY')" data-filter="HEALTHY" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">Gesund</button>
+                    </div>
+                    <span id="herd-count-label" class="text-xs font-bold text-slate-500">0 Tiere</span>
+                </div>
+            </div>
+
+            <!-- Kompakte Bestandsbuch-Liste -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="hidden md:grid md:grid-cols-12 gap-3 px-4 py-2.5 bg-slate-50 border-b border-slate-200 text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                    <div class="col-span-4">Tier / Ohrmarke</div>
+                    <div class="col-span-2">Gruppe & Rasse</div>
+                    <div class="col-span-3">Status</div>
+                    <div class="col-span-2">Letzte Pflege</div>
+                    <div class="col-span-1 text-right">Aktion</div>
+                </div>
+                <div id="herd-list" class="divide-y divide-slate-100"></div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: PFLEGE & BEFUNDE ERFASSEN           -->
+        <!-- ========================================== -->
+        <section id="view-doc" class="hidden space-y-5">
+            <form id="care-form" onsubmit="saveCareRecord(event)" class="space-y-5">
+                <!-- Kopfdaten -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-forest-700">Dokumentation</span>
+                            <h2 class="text-xl font-extrabold text-slate-900">Klauenpflege erfassen</h2>
+                        </div>
+                        <button type="button" onclick="resetCareForm()" class="text-xs font-bold text-slate-500 hover:text-slate-800 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 transition">
+                            Formular leeren
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="md:col-span-1 space-y-2">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">Rind suchen & auswählen *</label>
+                            <div class="relative">
+                                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                                <input type="text" id="doc-eartag-search" oninput="filterDocAnimalOptions()" placeholder="Ohrmarke suchen (z.B. 88 210)..."
+                                       class="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-forest-600">
+                            </div>
+                            <select id="doc-animal-select" required class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-forest-600 focus:bg-white"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Pflegedatum *</label>
+                            <input type="date" id="doc-date" required class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-forest-600 focus:bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Klauenpfleger / Behandler</label>
+                            <input type="text" id="doc-practitioner" placeholder="Name des Pflegers" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-forest-600 focus:bg-white">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-forest-50 border border-forest-200 px-3.5 py-2.5 rounded-xl">
+                            <input type="checkbox" id="doc-routine-trim" checked class="w-4 h-4 accent-forest-700 rounded">
+                            <span class="text-sm font-bold text-forest-900">Funktioneller Routineschnitt durchgeführt</span>
+                        </label>
+                        <span class="text-xs text-slate-500">Klicke unten auf eine Klaue (AK, IK oder ZKS), um Befunde einzutragen.</span>
+                    </div>
+                </div>
+
+                <!-- Interaktives 4-Gliedmaßen Klauenschema -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-slate-900">Interaktives Klauenschema</h3>
+                            <p class="text-xs text-slate-500">AK = Außenklaue • IK = Innenklaue • ZKS = Zwischenklauenspalt</p>
+                        </div>
+                        <div class="flex items-center gap-3 text-xs font-semibold text-slate-600">
+                            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300"></span> Ohne Befund</span>
+                            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-200 border border-amber-500"></span> Grad 1</span>
+                            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-orange-300 border border-orange-600"></span> Grad 2</span>
+                            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-300 border border-rose-600"></span> Grad 3</span>
+                        </div>
+                    </div>
+
+                    <!-- 2x2 Grid für VL, VR, HL, HR -->
+                    <div id="hoof-schema-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+                    <!-- Liste der aktuell erfassten Befunde -->
+                    <div id="active-findings-summary" class="space-y-2 pt-2"></div>
+                </div>
+
+                <!-- Nachbehandlung & Bemerkung -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                    <h3 class="text-lg font-extrabold text-slate-900">Nachbehandlung & Notizen</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="space-y-3 bg-amber-50/70 border border-amber-200 p-4 rounded-2xl">
+                            <label class="inline-flex items-center gap-2.5 cursor-pointer">
+                                <input type="checkbox" id="doc-schedule-followup" onchange="toggleFollowupFields()" class="w-4 h-4 accent-amber-600 rounded">
+                                <span class="text-sm font-extrabold text-slate-900">Nachbehandlung / Kontrolle planen</span>
+                            </label>
+                            <div id="followup-fields" class="hidden space-y-3 pt-1">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">Aufgabe / Maßnahme</label>
+                                    <input type="text" id="doc-followup-title" placeholder="z.B. Verband abnehmen & Kontrolle" class="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-sm font-semibold">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">Fälligkeitsdatum</label>
+                                    <input type="date" id="doc-followup-date" class="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-sm font-semibold">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Allgemeine Bemerkung</label>
+                            <textarea id="doc-notes" rows="4" placeholder="z.B. Lahmheitsgrad vor/nach Pflege, Besonderheiten am Stand..." class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-forest-600 focus:bg-white"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end pt-2">
+                        <button type="submit" class="w-full sm:w-auto bg-forest-800 hover:bg-forest-700 active:bg-forest-900 text-white font-extrabold px-7 py-3.5 rounded-xl shadow-md flex items-center justify-center gap-2 transition">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                            <span>Klauenpflege speichern</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: AUFGABEN & NACHBEHANDLUNG           -->
+        <!-- ========================================== -->
+        <section id="view-tasks" class="hidden space-y-4">
+            <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-forest-700">Aktionsliste</span>
+                    <h2 class="text-xl font-extrabold text-slate-900">Nachbehandlungen & Kontrollen</h2>
+                </div>
+                <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200 self-start">
+                    <button type="button" onclick="setTaskFilter('OPEN')" id="task-filter-OPEN" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-forest-800 text-white transition">Offene Aufgaben</button>
+                    <button type="button" onclick="setTaskFilter('DONE')" id="task-filter-DONE" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">Erledigt</button>
+                </div>
+            </div>
+
+            <div id="tasks-list" class="space-y-3"></div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 4: OPTIONEN & EINSTELLUNGEN            -->
+        <!-- ========================================== -->
+        <section id="view-settings" class="hidden space-y-5">
+            <form onsubmit="saveSettings(event)" class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5">
+                <div class="border-b border-slate-100 pb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-forest-700">Konfiguration</span>
+                    <h2 class="text-xl font-extrabold text-slate-900">Betriebs- & Intervall-Einstellungen</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Betriebsname</label>
+                        <input type="text" id="set-farm-name" required class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Standard-Klauenpfleger</label>
+                        <input type="text" id="set-default-practitioner" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Backend-API URL für Bestandsbuch (optional)</label>
+                        <input type="url" id="set-backend-url" placeholder="z.B. https://api.ihr-betrieb.de/bestandsbuch" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono">
+                        <span class="text-[11px] text-slate-500 mt-1 block">Falls gesetzt, werden Änderungen am Bestandsbuch zusätzlich per HTTP POST/PUT an diesen Backend-Endpunkt gesendet.</span>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-700 mb-3">Automatische Nachbehandlungs-Intervalle (in Tagen)</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                        <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Verbandswechsel</label>
+                            <input type="number" min="1" max="60" id="set-int-bandage" required class="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-sm font-bold">
+                            <span class="text-[11px] text-slate-500 mt-1 block">Standard: 4 Tage</span>
+                        </div>
+                        <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Klotzkontrolle / -abnahme</label>
+                            <input type="number" min="1" max="90" id="set-int-block" required class="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-sm font-bold">
+                            <span class="text-[11px] text-slate-500 mt-1 block">Standard: 28 Tage</span>
+                        </div>
+                        <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Mortellaro (DD) Kontrolle</label>
+                            <input type="number" min="1" max="60" id="set-int-dd" required class="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-sm font-bold">
+                            <span class="text-[11px] text-slate-500 mt-1 block">Standard: 7 Tage</span>
+                        </div>
+                        <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Sohlengeschwür / Defekt</label>
+                            <input type="number" min="1" max="60" id="set-int-ulcer" required class="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-sm font-bold">
+                            <span class="text-[11px] text-slate-500 mt-1 block">Standard: 14 Tage</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end pt-2">
+                    <button type="submit" class="bg-forest-800 hover:bg-forest-700 text-white font-bold px-6 py-3 rounded-xl shadow-sm transition">
+                        Einstellungen speichern
+                    </button>
+                </div>
+            </form>
+
+            <!-- Daten-Export & Reset -->
+            <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                <div>
+                    <h3 class="text-lg font-extrabold text-slate-900">Gemeinsamer Betriebszugang (Geräte- & Team-Sync)</h3>
+                    <p class="text-xs text-slate-500">Nutze denselben Betriebscode auf allen Endgeräten und im Team, um Bestandsbuch und Behandlungen gemeinsam zu bearbeiten.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Aktiver Betriebscode (Gemeinsamer Raum)</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="set-shared-workspace" placeholder="z.B. SONNENGRUND-HERDE" class="flex-1 p-2.5 bg-white border border-slate-300 rounded-xl text-sm font-mono font-bold uppercase">
+                            <button type="button" onclick="applySharedWorkspace()" class="px-4 py-2.5 bg-forest-800 hover:bg-forest-700 text-white font-bold text-xs sm:text-sm rounded-xl transition shrink-0">
+                                Verbinden
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1.5">Alle Geräte mit demselben Code teilen Bestandsbuch, Behandlungen und Aufgaben in Echtzeit.</p>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Sync-Status & Nutzer-ID</div>
+                        <div class="p-2.5 bg-white border border-slate-200 rounded-xl space-y-1 text-xs">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-slate-500 font-semibold">Verbindung:</span>
+                                <span id="sync-status-label" class="font-extrabold text-forest-800">Wird verbunden...</span>
+                            </div>
+                            <div class="break-all">
+                                <span class="text-slate-500 font-semibold">Aktive Nutzer-ID: </span>
+                                <span id="sync-user-id-label" class="font-mono text-[11px] text-slate-800">–</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Eigene Domain & Team-Link -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                    <div>
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Eigene Domain & Team-Link konfigurieren</h4>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Lege deine Wunsch-Domain fest und erstelle einen Direktlink für Team & Endgeräte.</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Wunsch-Domain (z. B. klauenprofi-hof.de)</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="set-custom-domain" oninput="updateDomainShareLink()" placeholder="klauenprofi-hof.de" class="flex-1 p-2.5 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm font-mono font-semibold">
+                                <button type="button" onclick="saveCustomDomain()" class="px-4 py-2.5 bg-forest-800 hover:bg-forest-700 text-white font-bold text-xs sm:text-sm rounded-xl transition shrink-0">
+                                    Domain merken
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Direkter Team-Aufruflink</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="set-domain-share-url" readonly class="flex-1 p-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono text-slate-700">
+                                <button type="button" onclick="copyDomainShareLink()" class="px-3.5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs rounded-xl transition shrink-0">
+                                    Kopieren
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">
+                        <strong>Für den Live-Betrieb unter deiner Domain:</strong> Registriere die Domain bei einem Anbieter deiner Wahl, lade <code class="font-mono">klauenprofi.html</code> als <code class="font-mono">index.html</code> auf deinen Webspace/Static-Host hoch und verbinde die Domain per <code class="font-mono">A</code>- oder <code class="font-mono">CNAME</code>-Eintrag.
+                    </p>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-extrabold text-slate-900">Datensicherung & Export</h3>
+                    <p class="text-xs text-slate-500">Exportiere dein Bestandsbuch samt Behandlungshistorie oder setze die Demo-Daten zurück.</p>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                    <button type="button" onclick="exportDataCSV()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm rounded-xl border border-slate-300 transition">
+                        Bestand & Historie als CSV exportieren
+                    </button>
+                    <button type="button" onclick="exportDataJSON()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm rounded-xl border border-slate-300 transition">
+                        Vollständiges Backup (JSON)
+                    </button>
+                    <button type="button" onclick="openResetConfirmModal()" class="px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-sm rounded-xl border border-rose-200 transition ml-auto">
+                        Beispieldaten wiederherstellen
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- BOTTOM MOBILE NAVIGATION                   -->
+    <!-- ========================================== -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 shadow-lg z-30 px-1 py-1.5 flex justify-around items-center">
+        <button type="button" onclick="switchTab('dashboard')" id="nav-mob-dashboard" class="flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl text-forest-800 font-extrabold">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+            <span class="text-[10px] mt-0.5">Übersicht</span>
+        </button>
+        <button type="button" onclick="switchTab('herd')" id="nav-mob-herd" class="flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl text-slate-500 font-semibold">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
+            <span class="text-[10px] mt-0.5">Bestand</span>
+        </button>
+        <button type="button" onclick="switchTab('doc')" id="nav-mob-doc" class="flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl text-slate-500 font-semibold">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+            <span class="text-[10px] mt-0.5">Pflege</span>
+        </button>
+        <button type="button" onclick="switchTab('tasks')" id="nav-mob-tasks" class="flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl text-slate-500 font-semibold relative">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <span id="badge-mob-tasks" class="hidden absolute top-1 right-1.5 bg-rose-600 text-white text-[10px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+            <span class="text-[10px] mt-0.5">Aufgaben</span>
+        </button>
+        <button type="button" onclick="switchTab('settings')" id="nav-mob-settings" class="flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl text-slate-500 font-semibold">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span class="text-[10px] mt-0.5">Optionen</span>
+        </button>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- MODAL 1: TIER DETAIL & HISTORIE            -->
+    <!-- ========================================== -->
+    <div id="modal-animal-detail" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white w-full max-w-2xl max-h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+            <div class="p-4 sm:p-5 bg-forest-900 text-white flex items-center justify-between gap-3">
+                <div>
+                    <span id="detail-ear-tag" class="text-xs font-mono font-bold text-emerald-300">DE 08 000 00000</span>
+                    <h3 id="detail-name" class="text-xl font-extrabold">Kennung XX XXX</h3>
+                </div>
+                <button type="button" onclick="closeAnimalDetailModal()" class="p-2 rounded-xl bg-forest-800 hover:bg-forest-700 text-white transition">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-5">
+                <div id="detail-meta-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <button type="button" id="detail-new-care-btn" class="flex-1 py-3 bg-forest-100 hover:bg-forest-200 text-forest-900 font-bold rounded-xl border border-forest-300 flex items-center justify-center gap-2 transition">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+                        <span>Neue Klauenpflege erfassen</span>
+                    </button>
+                    <button type="button" id="detail-delete-animal-btn" class="py-3 px-4 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold rounded-xl border border-rose-200 flex items-center justify-center gap-2 transition">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                        <span>Tier löschen</span>
+                    </button>
+                </div>
+
+                <div>
+                    <h4 class="text-sm font-extrabold uppercase tracking-wider text-slate-700 mb-3">Behandlungshistorie</h4>
+                    <div id="detail-history-list" class="space-y-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 2: NEUES TIER ANLEGEN                -->
+    <!-- ========================================== -->
+    <div id="modal-add-animal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <form onsubmit="saveNewAnimal(event)" class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+            <div class="p-4 sm:p-5 bg-forest-900 text-white flex items-center justify-between">
+                <h3 class="font-extrabold text-lg">Neues Rind ins Bestandsbuch</h3>
+                <button type="button" onclick="closeAddAnimalModal()" class="p-1.5 rounded-lg bg-forest-800 hover:bg-forest-700">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-5 space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Ohrmarkennummer *</label>
+                    <input type="text" id="add-ear-tag" required placeholder="z.B. DE 08 341 99120 oder 99 120" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono font-semibold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Halsbandnummer <span class="font-normal normal-case text-slate-400">(freiwillig)</span></label>
+                    <input type="text" id="add-barn-num" placeholder="Optional, z.B. 114" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Rasse</label>
+                        <select id="add-breed" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+                            <option value="Fleckvieh">Fleckvieh</option>
+                            <option value="Holstein-Schwarzbunt">Holstein-Schwarzbunt</option>
+                            <option value="Holstein-Rotbunt">Holstein-Rotbunt</option>
+                            <option value="Braunvieh">Braunvieh</option>
+                            <option value="Vorderwälder">Vorderwälder</option>
+                            <option value="Sonstige">Sonstige</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Laktation (0 = Färse)</label>
+                        <input type="number" min="0" max="15" value="1" id="add-lactation" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Geburtsdatum</label>
+                    <input type="date" id="add-birth-date" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+                </div>
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" onclick="closeAddAnimalModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl">Abbrechen</button>
+                    <button type="submit" class="flex-1 py-2.5 bg-forest-800 hover:bg-forest-700 text-white font-bold rounded-xl">Speichern</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 3: BEFUND AN KLAUE BEARBEITEN        -->
+    <!-- ========================================== -->
+    <div id="modal-zone-finding" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+            <div class="p-4 bg-forest-900 text-white flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">Befund-Erfassung</span>
+                    <h3 id="zone-modal-title" class="font-extrabold text-base">Hinten Links – Außenklaue</h3>
+                </div>
+                <button type="button" onclick="closeZoneModal()" class="p-1.5 rounded-lg bg-forest-800 hover:bg-forest-700">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Erkrankung / Befund</label>
+                    <select id="zone-disease" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                        <option value="">-- Kein Befund (gesund) --</option>
+                        <option value="Mortellaro (DD M2 - akut)">Mortellaro (DD M2 – akute Läsion)</option>
+                        <option value="Mortellaro (DD M4 - chronisch)">Mortellaro (DD M4 – chronisch)</option>
+                        <option value="Sohlengeschwür (Rusterholz)">Sohlengeschwür (Rusterholz)</option>
+                        <option value="Weiße-Linie-Defekt">Weiße-Linie-Defekt (WLD)</option>
+                        <option value="Ballenfäule">Ballenfäule</option>
+                        <option value="Zwischenklauenphlegmone">Zwischenklauenphlegmone (Panaritium)</option>
+                        <option value="Limax (Tylom)">Limax (Zwischenklauenwulst)</option>
+                        <option value="Doppelte Sohle / Sohlenblutung">Doppelte Sohle / Sohlenblutung</option>
+                        <option value="Hornspalt">Hornspalt</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Schweregrad</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="zone-severity" value="1" checked class="peer sr-only">
+                            <div class="p-2.5 text-center rounded-xl border border-slate-300 peer-checked:bg-amber-100 peer-checked:border-amber-500 peer-checked:text-amber-900 font-bold text-xs">Grad 1 (leicht)</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="zone-severity" value="2" class="peer sr-only">
+                            <div class="p-2.5 text-center rounded-xl border border-slate-300 peer-checked:bg-orange-100 peer-checked:border-orange-500 peer-checked:text-orange-900 font-bold text-xs">Grad 2 (mittel)</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="zone-severity" value="3" class="peer sr-only">
+                            <div class="p-2.5 text-center rounded-xl border border-slate-300 peer-checked:bg-rose-100 peer-checked:border-rose-600 peer-checked:text-rose-900 font-bold text-xs">Grad 3 (schwer)</div>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Durchgeführte Maßnahme(n)</label>
+                    <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+                            <input type="checkbox" value="Defekt ausgeschnitten" class="zone-measure accent-forest-700"> Ausgeschnitten
+                        </label>
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+                            <input type="checkbox" value="Klotz geklebt" class="zone-measure accent-forest-700"> Klotz geklebt
+                        </label>
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+                            <input type="checkbox" value="Verband angelegt" class="zone-measure accent-forest-700"> Verband angelegt
+                        </label>
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+                            <input type="checkbox" value="Salicylsäure / Spray" class="zone-measure accent-forest-700"> Salicylsäure / Spray
+                        </label>
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer col-span-2">
+                            <input type="checkbox" value="Tierarzt hinzugezogen" class="zone-measure accent-forest-700"> Tierarzt hinzugezogen / Schmerzmittel
+                        </label>
+                    </div>
+                </div>
+
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="removeZoneFinding()" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm rounded-xl">Befund löschen</button>
+                    <button type="button" onclick="saveZoneFinding()" class="flex-1 py-2.5 bg-forest-800 hover:bg-forest-700 text-white font-bold text-sm rounded-xl">Übernehmen</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 4: CSV-IMPORT FÜR BESTANDSBUCH       -->
+    <!-- ========================================== -->
+    <div id="modal-csv-import" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white w-full max-w-4xl max-h-[92vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+            <div class="p-4 sm:p-5 bg-forest-900 text-white flex items-center justify-between gap-3">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">Herden-Import</span>
+                    <h3 class="font-extrabold text-lg sm:text-xl">Bestandsbuch per CSV importieren</h3>
+                </div>
+                <button type="button" onclick="closeCsvImportModal()" class="p-2 rounded-xl bg-forest-800 hover:bg-forest-700 text-white">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+                <!-- Schritt 1: Datei wählen / Text einfügen / Vorlage -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+                    <div id="csv-dropzone" ondragover="handleCsvDragOver(event)" ondragleave="handleCsvDragLeave(event)" ondrop="handleCsvDrop(event)"
+                         onclick="document.getElementById('csv-file-input').click()"
+                         class="md:col-span-6 border-2 border-dashed border-slate-300 hover:border-forest-600 bg-slate-50 hover:bg-forest-50/40 rounded-2xl p-5 flex flex-col items-center justify-center text-center cursor-pointer transition">
+                        <input type="file" id="csv-file-input" accept=".csv,.txt" onchange="handleCsvFileSelect(event)" class="hidden">
+                        <div class="w-11 h-11 rounded-xl bg-forest-100 text-forest-800 flex items-center justify-center mb-2">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                        </div>
+                        <p class="font-extrabold text-sm text-slate-900">CSV-Datei hier ablegen oder auswählen</p>
+                        <p id="csv-selected-filename" class="text-xs text-slate-500 mt-1">Unterstützt Semikolon (;), Komma (,) & Tabulator (UTF-8 & Excel)</p>
+                    </div>
+
+                    <div class="md:col-span-6 flex flex-col gap-2">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-bold uppercase tracking-wider text-slate-600">Oder CSV-Daten direkt einfügen:</label>
+                            <button type="button" onclick="downloadCsvTemplate()" class="text-xs font-bold text-forest-700 hover:text-forest-900 underline">
+                                Beispiel-Vorlage herunterladen (.csv)
+                            </button>
+                        </div>
+                        <textarea id="csv-raw-text" oninput="parseCsvInput()" rows="4" placeholder="Ohrmarke;StallNr;Rasse;Geburtsdatum;Laktation&#10;DE 08 341 55001;108;Fleckvieh;2022-04-12;2" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-forest-600 focus:bg-white"></textarea>
+                    </div>
+                </div>
+
+                <!-- Schritt 2: Spaltenzuordnung & Duplikat-Strategie -->
+                <div id="csv-mapping-section" class="hidden space-y-4 border-t border-slate-200 pt-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <label class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                <input type="checkbox" id="csv-has-header" checked onchange="parseCsvInput()" class="accent-forest-700"> Erste Zeile ist Überschrift
+                            </label>
+                            <span id="csv-delimiter-badge" class="text-xs font-bold px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-600">Trennzeichen: ;</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs">
+                            <span class="font-bold text-slate-700">Bei gleicher Ohrmarke:</span>
+                            <select id="csv-duplicate-mode" onchange="renderCsvPreview()" class="p-1.5 bg-white border border-slate-300 rounded-lg font-bold text-slate-800">
+                                <option value="UPDATE">Stammdaten aktualisieren (Historie behalten)</option>
+                                <option value="SKIP">Bestehendes Tier überspringen</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Spalten-Dropdowns -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Ohrmarke *</label>
+                            <select id="map-earTag" onchange="renderCsvPreview()" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Halsbandnummer <span class="font-normal text-slate-400">(freiwillig)</span></label>
+                            <select id="map-barnNum" onchange="renderCsvPreview()" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Rasse</label>
+                            <select id="map-breed" onchange="renderCsvPreview()" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Geburtsdatum</label>
+                            <select id="map-birthDate" onchange="renderCsvPreview()" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Laktation</label>
+                            <select id="map-lactation" onchange="renderCsvPreview()" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold"></select>
+                        </div>
+                    </div>
+
+                    <!-- Vorschau-Tabelle -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Import-Vorschau</h4>
+                            <span id="csv-preview-stats" class="text-xs font-bold text-forest-800">0 Zeilen erkannt</span>
+                        </div>
+                        <div class="border border-slate-200 rounded-xl overflow-x-auto max-h-56">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-slate-100 text-slate-600 font-extrabold uppercase border-b border-slate-200 sticky top-0">
+                                    <tr>
+                                        <th class="px-3 py-2">Status</th>
+                                        <th class="px-3 py-2">Ohrmarke</th>
+                                        <th class="px-3 py-2">Kennung (XX XXX)</th>
+                                        <th class="px-3 py-2">Halsband-Nr. (opt.)</th>
+                                        <th class="px-3 py-2">Rasse</th>
+                                        <th class="px-3 py-2">Lakt.</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="csv-preview-tbody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-2.5">
+                <button type="button" onclick="closeCsvImportModal()" class="px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 font-bold text-sm rounded-xl">Abbrechen</button>
+                <button type="button" id="csv-execute-btn" disabled onclick="executeCsvImport()" class="px-5 py-2.5 bg-forest-800 disabled:bg-slate-300 hover:bg-forest-700 text-white font-extrabold text-sm rounded-xl shadow-sm transition">
+                    Tiere jetzt importieren
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 5: TIER LÖSCHEN BESTÄTIGUNG          -->
+    <!-- ========================================== -->
+    <div id="modal-delete-animal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-5 space-y-4">
+            <div class="flex items-center gap-3 text-rose-600">
+                <div class="bg-rose-100 p-2.5 rounded-xl shrink-0">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                </div>
+                <div>
+                    <h3 class="font-extrabold text-lg text-slate-900">Tier aus Bestandsbuch löschen?</h3>
+                    <p id="delete-animal-subtitle" class="text-xs font-mono font-bold text-slate-500"></p>
+                </div>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+                Möchtest du <strong id="delete-animal-name-highlight" class="text-slate-900">dieses Rind</strong> wirklich dauerhaft aus dem Bestandsbuch entfernen? Alle zugehörigen Klauenpflege-Einträge und offenen Aufgaben werden ebenfalls gelöscht.
+            </p>
+            <div class="flex gap-2.5 pt-2">
+                <button type="button" onclick="closeDeleteAnimalModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl transition">Abbrechen</button>
+                <button type="button" onclick="executeDeleteAnimal()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-extrabold rounded-xl shadow-sm transition">Endgültig löschen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 6: RESET BESTÄTIGUNG                 -->
+    <!-- ========================================== -->
+    <div id="modal-reset-confirm" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-5 space-y-4">
+            <div class="flex items-center gap-3 text-rose-600">
+                <div class="bg-rose-100 p-2.5 rounded-xl shrink-0">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                </div>
+                <h3 class="font-extrabold text-lg text-slate-900">Beispieldaten wiederherstellen?</h3>
+            </div>
+            <p class="text-sm text-slate-600">Alle selbst erfassten Tiere, Behandlungen und Einstellungen werden überschrieben und auf den Auslieferungszustand zurückgesetzt.</p>
+            <div class="flex gap-2 pt-2">
+                <button type="button" onclick="closeResetConfirmModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl">Abbrechen</button>
+                <button type="button" onclick="executeDataReset()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl">Zurücksetzen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT LOGIK                           -->
+    <!-- ========================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'klauenprofi-default';
+        const WORKSPACE_PREF_KEY = 'klauenprofi_workspace_code_v1';
+        const DOMAIN_PREF_KEY = 'klauenprofi_custom_domain_v1';
+        const BACKEND_URL_PREF_KEY = 'klauenprofi_backend_url_v1';
+        const DEFAULT_WORKSPACE = 'SONNENGRUND-HERDE';
+
+        function getBackendEndpointUrl() {
+            try {
+                return String(localStorage.getItem(BACKEND_URL_PREF_KEY) || '').trim();
+            } catch (e) {
+                return '';
+            }
+        }
+
+        window.setBackendEndpointUrl = function setBackendEndpointUrl(rawUrl) {
+            const cleaned = String(rawUrl || '').trim();
+            try {
+                if (cleaned) {
+                    localStorage.setItem(BACKEND_URL_PREF_KEY, cleaned);
+                } else {
+                    localStorage.removeItem(BACKEND_URL_PREF_KEY);
+                }
+            } catch (e) {}
+        };
+
+        async function pushHerdChangesToExternalBackend(changeMeta = {}) {
+            const endpoint = getBackendEndpointUrl();
+            if (!endpoint) return { sent: false, ok: true };
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        workspaceCode: activeWorkspaceCode,
+                        userId: activeUserId || null,
+                        updatedAt: new Date().toISOString(),
+                        action: changeMeta.action || 'HERD_UPDATE',
+                        animalId: changeMeta.animalId || null,
+                        animals: appData.animals
+                    })
+                });
+                if (!response.ok) {
+                    return { sent: true, ok: false };
+                }
+                return { sent: true, ok: true };
+            } catch (e) {
+                return { sent: true, ok: false };
+            }
+        }
+
+        function sanitizeWorkspaceCode(raw) {
+            const cleaned = String(raw || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 40);
+            return cleaned || DEFAULT_WORKSPACE;
+        }
+
+        function getSavedWorkspaceCode() {
+            try {
+                const fromUrl = new URLSearchParams(window.location.search).get('betrieb');
+                if (fromUrl) return sanitizeWorkspaceCode(fromUrl);
+                return sanitizeWorkspaceCode(localStorage.getItem(WORKSPACE_PREF_KEY) || DEFAULT_WORKSPACE);
+            } catch (e) {
+                return DEFAULT_WORKSPACE;
+            }
+        }
+
+        let activeWorkspaceCode = getSavedWorkspaceCode();
+        let activeUserId = '';
+        let db = null;
+        let auth = null;
+        let isCloudReady = false;
+        let unsubscribeSnapshot = null;
+
+        function setSyncStatusUI(statusText, isError = false) {
+            const el = document.getElementById('sync-status-label');
+            const uidEl = document.getElementById('sync-user-id-label');
+            if (el) {
+                el.textContent = statusText;
+                el.className = isError ? 'font-extrabold text-rose-600' : 'font-extrabold text-emerald-700';
+            }
+            if (uidEl) {
+                uidEl.textContent = activeUserId || 'Wird angemeldet...';
+            }
+        }
+
+        function getSharedDocRef() {
+            if (!db) return null;
+            return doc(db, 'artifacts', appId, 'public', 'data', `klauenprofi_herd_${activeWorkspaceCode}`);
+        }
+
+        function refreshActiveView() {
+            updateBadgesAndHeader();
+            if (currentTab === 'dashboard') renderDashboard();
+            if (currentTab === 'herd') renderHerdList();
+            if (currentTab === 'doc') prepareDocForm();
+            if (currentTab === 'tasks') renderTasksList();
+            if (currentTab === 'settings') loadSettingsForm();
+        }
+
+        function normalizeLoadedPayload(rawData) {
+            const fallback = getDefaultData();
+            if (!rawData || typeof rawData !== 'object') return fallback;
+            return {
+                settings: {
+                    farmName: rawData.settings?.farmName || fallback.settings.farmName,
+                    defaultPractitioner: rawData.settings?.defaultPractitioner ?? fallback.settings.defaultPractitioner,
+                    intervals: {
+                        bandage: Number(rawData.settings?.intervals?.bandage) || fallback.settings.intervals.bandage,
+                        block: Number(rawData.settings?.intervals?.block) || fallback.settings.intervals.block,
+                        dd: Number(rawData.settings?.intervals?.dd) || fallback.settings.intervals.dd,
+                        ulcer: Number(rawData.settings?.intervals?.ulcer) || fallback.settings.intervals.ulcer
+                    }
+                },
+                animals: Array.isArray(rawData.animals) ? rawData.animals : fallback.animals,
+                treatments: Array.isArray(rawData.treatments) ? rawData.treatments : fallback.treatments,
+                tasks: Array.isArray(rawData.tasks) ? rawData.tasks : fallback.tasks
+            };
+        }
+
+        function subscribeToSharedWorkspace() {
+            if (unsubscribeSnapshot) {
+                unsubscribeSnapshot();
+                unsubscribeSnapshot = null;
+            }
+            if (!db || !activeUserId) return;
+
+            const docRef = getSharedDocRef();
+            setSyncStatusUI(`Live-Sync (${activeWorkspaceCode})`);
+
+            unsubscribeSnapshot = onSnapshot(
+                docRef,
+                async (snapshot) => {
+                    try {
+                        if (snapshot.exists()) {
+                            const remoteData = snapshot.data();
+                            appData = normalizeLoadedPayload(remoteData);
+                            refreshActiveView();
+                            setSyncStatusUI(`Live verbunden (${activeWorkspaceCode})`);
+                        } else {
+                            // Erstmaliges Anlegen des gemeinsamen Betriebsdokuments mit Startdaten
+                            const initialData = getDefaultData();
+                            appData = initialData;
+                            await setDoc(docRef, {
+                                ...initialData,
+                                workspaceCode: activeWorkspaceCode,
+                                updatedBy: activeUserId,
+                                updatedAt: new Date().toISOString()
+                            });
+                            refreshActiveView();
+                            setSyncStatusUI(`Live verbunden (${activeWorkspaceCode})`);
+                        }
+                    } catch (err) {
+                        setSyncStatusUI('Sync-Fehler beim Lesen', true);
+                    }
+                },
+                () => {
+                    setSyncStatusUI('Verbindung unterbrochen', true);
+                }
+            );
+        }
+
+        // Überschreibt saveData für gemeinsamen Echtzeit-Speicher aller Nutzer & Geräte
+        window.saveData = async function saveData() {
+            if (!db || !activeUserId) return false;
+            try {
+                const docRef = getSharedDocRef();
+                await setDoc(docRef, {
+                    settings: appData.settings,
+                    animals: appData.animals,
+                    treatments: appData.treatments,
+                    tasks: appData.tasks,
+                    workspaceCode: activeWorkspaceCode,
+                    updatedBy: activeUserId,
+                    updatedAt: new Date().toISOString()
+                });
+                return true;
+            } catch (err) {
+                showToast('Fehler beim Speichern im gemeinsamen Bestand.', 'error');
+                return false;
+            }
+        };
+
+        window.persistHerdChange = async function persistHerdChange(changeMeta = {}) {
+            const cloudSaved = await window.saveData();
+            const extResult = await pushHerdChangesToExternalBackend(changeMeta);
+            if (extResult.sent && !extResult.ok) {
+                showToast('Bestand im Echtzeit-Backend gespeichert, externe API nicht erreichbar.', 'error');
+                return cloudSaved;
+            }
+            return cloudSaved;
+        };
+
+        window.applySharedWorkspace = function applySharedWorkspace() {
+            const input = document.getElementById('set-shared-workspace');
+            const nextCode = sanitizeWorkspaceCode(input ? input.value : DEFAULT_WORKSPACE);
+            activeWorkspaceCode = nextCode;
+            if (input) input.value = nextCode;
+            try {
+                localStorage.setItem(WORKSPACE_PREF_KEY, nextCode);
+            } catch (e) {}
+            subscribeToSharedWorkspace();
+            showToast(`Mit gemeinsamem Betrieb "${nextCode}" verbunden.`);
+        };
+
+        async function initCloudSync() {
+            try {
+                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+                    setSyncStatusUI('Lokaler Modus (keine Cloud-Config)', true);
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (!user) return;
+                    activeUserId = user.uid;
+                    isCloudReady = true;
+                    setSyncStatusUI(`Live verbunden (${activeWorkspaceCode})`);
+                    subscribeToSharedWorkspace();
+                });
+            } catch (err) {
+                setSyncStatusUI('Anmeldung fehlgeschlagen', true);
+                showToast('Gemeinsame Synchronisation konnte nicht gestartet werden.', 'error');
+            }
+        }
+
+        // Nach dem Laden der Optionen-Seite aktuellen Betriebscode & Nutzer-ID anzeigen
+        const originalLoadSettingsForm = window.loadSettingsForm;
+        window.loadSettingsForm = function() {
+            if (typeof originalLoadSettingsForm === 'function') originalLoadSettingsForm();
+            const wsInput = document.getElementById('set-shared-workspace');
+            if (wsInput) wsInput.value = activeWorkspaceCode;
+            const uidEl = document.getElementById('sync-user-id-label');
+            if (uidEl) uidEl.textContent = activeUserId || 'Wird geladen...';
+            const backendInput = document.getElementById('set-backend-url');
+            if (backendInput) backendInput.value = getBackendEndpointUrl();
+            const domInput = document.getElementById('set-custom-domain');
+            if (domInput && !domInput.value) {
+                try {
+                    const savedDom = localStorage.getItem(DOMAIN_PREF_KEY) || '';
+                    if (savedDom) domInput.value = savedDom;
+                } catch (e) {}
+            }
+            if (typeof window.updateDomainShareLink === 'function') {
+                window.updateDomainShareLink();
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const wsInput = document.getElementById('set-shared-workspace');
+            if (wsInput) wsInput.value = activeWorkspaceCode;
+            updateBadgesAndHeader();
+            switchTab('dashboard');
+            initCloudSync();
+        });
+    </script>
+    <script>
+        const STORAGE_KEY = 'klauenprofi_data_v2';
+
+        function getRelativeDateStr(offsetDays) {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function formatDateDE(isoStr) {
+            if (!isoStr || !isoStr.includes('-')) return isoStr || '–';
+            const parts = isoStr.split('-');
+            if (parts.length !== 3) return isoStr;
+            return `${parts[2]}.${parts[1]}.${parts[0]}`;
+        }
+
+        // Formatiert die letzten 5 Ziffern einer Ohrmarke als "XX XXX"
+        function getLastFiveFormatted(earTag) {
+            const digits = String(earTag || '').replace(/\D/g, '');
+            if (!digits) return String(earTag || '').trim() || '–';
+            const lastFive = digits.slice(-5).padStart(5, '0');
+            return `${lastFive.slice(0, 2)} ${lastFive.slice(2, 5)}`;
+        }
+
+        function getAnimalDisplayLabel(animal) {
+            const code = getLastFiveFormatted(animal.earTag);
+            return animal.barnNum ? `${code} (HB ${animal.barnNum})` : code;
+        }
+
+        function getDefaultData() {
+            return {
+                settings: {
+                    farmName: 'Milchviehbetrieb Sonnengrund',
+                    defaultPractitioner: 'M. Weber (Klauenpfleger)',
+                    intervals: {
+                        bandage: 4,
+                        block: 28,
+                        dd: 7,
+                        ulcer: 14
+                    }
+                },
+                animals: [
+                    { id: 'cow-1', earTag: 'DE 08 341 88210', name: 'Berta', barnNum: '101', breed: 'Fleckvieh', birthDate: '2021-03-14', lactation: 3 },
+                    { id: 'cow-2', earTag: 'DE 08 341 88245', name: 'Hanni', barnNum: '104', breed: 'Fleckvieh', birthDate: '2022-08-21', lactation: 2 },
+                    { id: 'cow-3', earTag: 'DE 08 341 89012', name: 'Resi', barnNum: '112', breed: 'Holstein-Schwarzbunt', birthDate: '2023-02-10', lactation: 1 },
+                    { id: 'cow-4', earTag: 'DE 08 341 87990', name: 'Bella', barnNum: '118', breed: 'Fleckvieh', birthDate: '2019-11-05', lactation: 4 },
+                    { id: 'cow-5', earTag: 'DE 08 341 89104', name: 'Leni', barnNum: '121', breed: 'Braunvieh', birthDate: '2024-01-19', lactation: 0 },
+                    { id: 'cow-6', earTag: 'DE 08 341 88402', name: 'Maja', barnNum: '125', breed: 'Fleckvieh', birthDate: '2021-09-30', lactation: 3 }
+                ],
+                treatments: [
+                    {
+                        id: 'tr-1',
+                        animalId: 'cow-1',
+                        date: getRelativeDateStr(-5),
+                        practitioner: 'M. Weber (Klauenpfleger)',
+                        routineTrim: true,
+                        notes: 'Sohlengeschwür hinten rechts außen ausgeschnitten, Klotz auf Innenklaue geklebt.',
+                        findings: [
+                            { limb: 'HR', zone: 'AK', disease: 'Sohlengeschwür (Rusterholz)', severity: 2, measures: ['Defekt ausgeschnitten', 'Klotz geklebt', 'Verband angelegt'] }
+                        ]
+                    },
+                    {
+                        id: 'tr-2',
+                        animalId: 'cow-2',
+                        date: getRelativeDateStr(-3),
+                        practitioner: 'M. Weber (Klauenpfleger)',
+                        routineTrim: true,
+                        notes: 'Akuter Mortellaro im Zwischenklauenspalt hinten links mit Salicylsäure-Verband versorgt.',
+                        findings: [
+                            { limb: 'HL', zone: 'ZKS', disease: 'Mortellaro (DD M2 - akut)', severity: 2, measures: ['Verband angelegt', 'Salicylsäure / Spray'] }
+                        ]
+                    },
+                    {
+                        id: 'tr-3',
+                        animalId: 'cow-3',
+                        date: getRelativeDateStr(-18),
+                        practitioner: 'M. Weber (Klauenpfleger)',
+                        routineTrim: true,
+                        notes: 'Routineschnitt ohne Befund, sehr gute Hornqualität.',
+                        findings: []
+                    },
+                    {
+                        id: 'tr-4',
+                        animalId: 'cow-4',
+                        date: getRelativeDateStr(-12),
+                        practitioner: 'M. Weber (Klauenpfleger)',
+                        routineTrim: true,
+                        notes: 'Weiße-Linie-Defekt vorne links außen ausgeschnitten.',
+                        findings: [
+                            { limb: 'VL', zone: 'AK', disease: 'Weiße-Linie-Defekt', severity: 1, measures: ['Defekt ausgeschnitten'] }
+                        ]
+                    }
+                ],
+                tasks: [
+                    {
+                        id: 'task-1',
+                        animalId: 'cow-1',
+                        treatmentId: 'tr-1',
+                        title: 'Verband abnehmen (HR AK – Sohlengeschwür)',
+                        dueDate: getRelativeDateStr(-1),
+                        status: 'OPEN'
+                    },
+                    {
+                        id: 'task-2',
+                        animalId: 'cow-1',
+                        treatmentId: 'tr-1',
+                        title: 'Klotzkontrolle / Klotz abnehmen (HR IK)',
+                        dueDate: getRelativeDateStr(23),
+                        status: 'OPEN'
+                    },
+                    {
+                        id: 'task-3',
+                        animalId: 'cow-2',
+                        treatmentId: 'tr-2',
+                        title: 'Salicylsäure-Verband wechseln (HL ZKS – Mortellaro)',
+                        dueDate: getRelativeDateStr(1),
+                        status: 'OPEN'
+                    }
+                ]
+            };
+        }
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return getDefaultData();
+                const parsed = JSON.parse(raw);
+                if (!parsed || !Array.isArray(parsed.animals)) return getDefaultData();
+                return parsed;
+            } catch (e) {
+                return getDefaultData();
+            }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (e) {
+                showToast('Hinweis: Lokaler Speicher ist voll.', 'error');
+            }
+        }
+
+        // --- GLOBAL STATE ---
+        let appData = getDefaultData();
+        let currentTab = 'dashboard';
+        let currentDashboardChartMode = 'STATUS';
+        let selectedDashboardGroupKey = 'ALL';
+        let currentHerdFilter = 'ALL';
+        let currentTaskFilter = 'OPEN';
+        let currentFindings = [];
+        let activeZoneEdit = null;
+        let animalIdToDelete = null;
+        let csvParsedRows = [];
+        let csvDelimiter = ';';
+
+        const LIMB_LABELS = {
+            VL: 'Vorne Links (VL)',
+            VR: 'Vorne Rechts (VR)',
+            HL: 'Hinten Links (HL)',
+            HR: 'Hinten Rechts (HR)'
+        };
+        const ZONE_LABELS = {
+            AK: 'Außenklaue (AK)',
+            IK: 'Innenklaue (IK)',
+            ZKS: 'Zwischenklauenspalt (ZKS)'
+        };
+
+        // --- TOAST ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'error'
+                ? 'bg-rose-900 text-white border-rose-700'
+                : 'bg-forest-900 text-white border-forest-700';
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-sm font-semibold flex items-center justify-between gap-3 transition-all ${colors}`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 250);
+            }, 3400);
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // --- STATUS ERMITTELN ---
+        function getAnimalStatus(animalId) {
+            const today = getRelativeDateStr(0);
+            const openTasks = appData.tasks.filter(t => t.animalId === animalId && t.status === 'OPEN');
+            const dueTasks = openTasks.filter(t => t.dueDate <= today);
+
+            if (dueTasks.length > 0) {
+                return {
+                    code: 'DUE',
+                    label: 'Nachbehandlung fällig',
+                    badgeClass: 'bg-rose-50 text-rose-700 border-rose-200',
+                    dotClass: 'bg-rose-600'
+                };
+            }
+            if (openTasks.length > 0) {
+                return {
+                    code: 'TREATMENT',
+                    label: 'In Behandlung',
+                    badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+                    dotClass: 'bg-amber-500'
+                };
+            }
+            return {
+                code: 'HEALTHY',
+                label: 'Gesund',
+                badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+                dotClass: 'bg-emerald-500'
+            };
+        }
+
+        function updateBadgesAndHeader() {
+            document.getElementById('header-farm-name').textContent = appData.settings.farmName || 'Klauenpflege-Betrieb';
+            const today = getRelativeDateStr(0);
+            const urgentCount = appData.tasks.filter(t => t.status === 'OPEN' && t.dueDate <= today).length;
+            const openCount = appData.tasks.filter(t => t.status === 'OPEN').length;
+            const badgeCount = urgentCount > 0 ? urgentCount : openCount;
+
+            const deskBadge = document.getElementById('badge-desk-tasks');
+            const mobBadge = document.getElementById('badge-mob-tasks');
+
+            if (badgeCount > 0) {
+                deskBadge.textContent = badgeCount;
+                deskBadge.classList.remove('hidden');
+                deskBadge.className = urgentCount > 0
+                    ? 'bg-rose-500 text-white text-xs font-extrabold px-2 py-0.5 rounded-full'
+                    : 'bg-amber-500 text-slate-900 text-xs font-extrabold px-2 py-0.5 rounded-full';
+
+                mobBadge.textContent = badgeCount;
+                mobBadge.classList.remove('hidden');
+                mobBadge.className = urgentCount > 0
+                    ? 'absolute top-1 right-1.5 bg-rose-600 text-white text-[10px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center'
+                    : 'absolute top-1 right-1.5 bg-amber-500 text-slate-900 text-[10px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center';
+            } else {
+                deskBadge.classList.add('hidden');
+                mobBadge.classList.add('hidden');
+            }
+        }
+
+        // --- NAVIGATION ---
+        function switchTab(tabName) {
+            currentTab = tabName;
+            ['dashboard', 'herd', 'doc', 'tasks', 'settings'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
+
+                const deskBtn = document.getElementById(`nav-desk-${t}`);
+                if (t === tabName) {
+                    deskBtn.className = 'px-3.5 py-2 rounded-xl font-bold text-sm flex items-center gap-2 bg-forest-700 text-white shadow-inner border border-forest-600 transition relative';
+                } else {
+                    deskBtn.className = 'px-3.5 py-2 rounded-xl font-semibold text-sm flex items-center gap-2 text-forest-200 hover:bg-forest-800 hover:text-white transition relative';
+                }
+
+                const mobBtn = document.getElementById(`nav-mob-${t}`);
+                if (t === tabName) {
+                    mobBtn.className = 'flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl text-forest-800 bg-forest-50 font-extrabold relative';
+                } else {
+                    mobBtn.className = 'flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl text-slate-500 font-semibold relative';
+                }
+            });
+
+            if (tabName === 'dashboard') renderDashboard();
+            if (tabName === 'herd') renderHerdList();
+            if (tabName === 'doc') prepareDocForm();
+            if (tabName === 'tasks') renderTasksList();
+            if (tabName === 'settings') loadSettingsForm();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openFilteredHerd(statusCode) {
+            switchTab('herd');
+            setHerdFilter(statusCode);
+        }
+
+        // --- TAB 0: STARTSEITE / GRUPPEN-GRAFIK ---
+        function setDashboardChartMode(mode) {
+            currentDashboardChartMode = mode;
+            selectedDashboardGroupKey = 'ALL';
+            ['STATUS', 'LACTATION', 'BREED'].forEach(m => {
+                const btn = document.getElementById(`chart-mode-${m}`);
+                btn.className = m === mode
+                    ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-forest-800 text-white shadow-sm transition'
+                    : 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+            });
+            renderDashboard();
+        }
+
+        function selectDashboardGroup(groupKey) {
+            selectedDashboardGroupKey = selectedDashboardGroupKey === groupKey ? 'ALL' : groupKey;
+            renderDashboard();
+        }
+
+        function getAnimalGroupKey(animal, mode) {
+            if (mode === 'STATUS') {
+                return getAnimalStatus(animal.id).code;
+            }
+            if (mode === 'LACTATION') {
+                const l = parseInt(animal.lactation, 10) || 0;
+                if (l <= 0) return 'LAC0';
+                if (l === 1) return 'LAC1';
+                if (l <= 3) return 'LAC23';
+                return 'LAC4';
+            }
+            return (animal.breed || 'Sonstige').trim();
+        }
+
+        function renderDashboardGroupTreatments(groups) {
+            const container = document.getElementById('dashboard-group-treatments');
+            if (!container) return;
+
+            const activeGroup = groups.find(g => g.key === selectedDashboardGroupKey) || null;
+            const targetAnimals = activeGroup
+                ? appData.animals.filter(a => getAnimalGroupKey(a, currentDashboardChartMode) === activeGroup.key)
+                : appData.animals;
+
+            const targetIds = new Set(targetAnimals.map(a => a.id));
+            const matchingTreatments = appData.treatments.filter(t => targetIds.has(t.animalId));
+
+            const treatmentCounts = {};
+            let totalTreatmentEntries = 0;
+
+            const addTreatmentLabel = (label) => {
+                const clean = String(label || '').trim();
+                if (!clean) return;
+                treatmentCounts[clean] = (treatmentCounts[clean] || 0) + 1;
+                totalTreatmentEntries++;
+            };
+
+            matchingTreatments.forEach(tr => {
+                let recordedSpecific = false;
+                if (Array.isArray(tr.findings) && tr.findings.length > 0) {
+                    tr.findings.forEach(f => {
+                        if (Array.isArray(f.measures) && f.measures.length > 0) {
+                            f.measures.forEach(m => {
+                                addTreatmentLabel(m);
+                                recordedSpecific = true;
+                            });
+                        } else if (f.disease) {
+                            addTreatmentLabel(`Befundversorgung (${f.disease})`);
+                            recordedSpecific = true;
+                        }
+                    });
+                }
+                if (tr.routineTrim) {
+                    addTreatmentLabel('Routineschnitt');
+                    recordedSpecific = true;
+                }
+                if (!recordedSpecific) {
+                    addTreatmentLabel('Allgemeine Pflege / Kontrolle');
+                }
+            });
+
+            const scopeLabel = activeGroup
+                ? `Gruppe „${activeGroup.label}“ (${targetAnimals.length} ${targetAnimals.length === 1 ? 'Tier' : 'Tiere'})`
+                : `Gesamter Bestand (${targetAnimals.length} ${targetAnimals.length === 1 ? 'Tier' : 'Tiere'})`;
+
+            const selectorPills = `
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="selectDashboardGroup('ALL')"
+                        class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${selectedDashboardGroupKey === 'ALL' ? 'bg-forest-800 text-white border-forest-800' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                        Alle Gruppen
+                    </button>
+                    ${groups.map(g => {
+                        const isSelected = selectedDashboardGroupKey === g.key;
+                        return `<button type="button" onclick="selectDashboardGroup('${escapeHtml(g.key)}')"
+                            class="px-2.5 py-1 rounded-lg text-xs font-bold border transition flex items-center gap-1.5 ${isSelected ? 'bg-forest-800 text-white border-forest-800' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                            <span class="w-2 h-2 rounded-full" style="background-color: ${g.color}"></span>
+                            <span>${escapeHtml(g.label)} (${g.count})</span>
+                        </button>`;
+                    }).join('')}
+                </div>`;
+
+            const treatmentPalette = ['bg-forest-700', 'bg-sky-600', 'bg-amber-500', 'bg-violet-600', 'bg-rose-600', 'bg-teal-600'];
+            const sortedTreatments = Object.entries(treatmentCounts).sort((a, b) => b[1] - a[1]);
+
+            const breakdownHtml = sortedTreatments.length === 0
+                ? `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500">
+                       Für ${escapeHtml(scopeLabel)} liegen aktuell noch keine dokumentierten Behandlungen vor.
+                   </div>`
+                : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                       ${sortedTreatments.map(([label, count], idx) => {
+                           const pct = totalTreatmentEntries > 0 ? Math.round((count / totalTreatmentEntries) * 100) : 0;
+                           const barColor = treatmentPalette[idx % treatmentPalette.length];
+                           return `
+                               <div class="p-3.5 rounded-xl bg-slate-50/90 border border-slate-200 space-y-2">
+                                   <div class="flex items-start justify-between gap-2">
+                                       <span class="text-xs font-extrabold text-slate-900 leading-snug">${escapeHtml(label)}</span>
+                                       <span class="text-sm font-extrabold text-forest-800 shrink-0">${pct}%</span>
+                                   </div>
+                                   <div class="w-full h-2 bg-white rounded-full overflow-hidden border border-slate-200">
+                                       <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                                   </div>
+                                   <div class="text-[11px] font-semibold text-slate-500">
+                                       ${count} ${count === 1 ? 'Maßnahme' : 'Maßnahmen'} (${matchingTreatments.length} ${matchingTreatments.length === 1 ? 'Pflegeeintrag' : 'Pflegeeinträge'})
+                                   </div>
+                               </div>`;
+                       }).join('')}
+                   </div>`;
+
+            container.innerHTML = `
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-forest-700">Behandlungsanteile in der Gruppe</span>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${escapeHtml(scopeLabel)}</h3>
+                    </div>
+                    ${selectorPills}
+                </div>
+                ${breakdownHtml}`;
+        }
+
+        function renderDashboard() {
+            const total = appData.animals.length;
+            const today = getRelativeDateStr(0);
+            const urgentTasksCount = appData.tasks.filter(t => t.status === 'OPEN' && t.dueDate <= today).length;
+            const openTasksCount = appData.tasks.filter(t => t.status === 'OPEN').length;
+
+            const dashBadge = document.getElementById('dash-quick-tasks-count');
+            if (dashBadge) {
+                dashBadge.textContent = urgentTasksCount > 0 ? `${urgentTasksCount} fällig` : `${openTasksCount} offen`;
+                dashBadge.className = urgentTasksCount > 0
+                    ? 'text-xs font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700'
+                    : 'text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+            }
+
+            let groups = [];
+            const hintEl = document.getElementById('dashboard-chart-hint');
+
+            if (currentDashboardChartMode === 'STATUS') {
+                let healthy = 0, treatment = 0, due = 0;
+                appData.animals.forEach(a => {
+                    const st = getAnimalGroupKey(a, 'STATUS');
+                    if (st === 'HEALTHY') healthy++;
+                    else if (st === 'TREATMENT') treatment++;
+                    else if (st === 'DUE') due++;
+                });
+
+                groups = [
+                    { key: 'HEALTHY', label: 'Gesund / Routine', sublabel: 'Keine offene Nachbehandlung', count: healthy, color: '#10b981', bgClass: 'bg-emerald-50/80 border-emerald-200 hover:border-emerald-400', barClass: 'bg-emerald-500', filterKey: 'HEALTHY' },
+                    { key: 'TREATMENT', label: 'In Behandlung', sublabel: 'Kontrolle geplant (noch nicht fällig)', count: treatment, color: '#f59e0b', bgClass: 'bg-amber-50/80 border-amber-200 hover:border-amber-400', barClass: 'bg-amber-500', filterKey: 'TREATMENT' },
+                    { key: 'DUE', label: 'Nachbehandlung fällig', sublabel: 'Heute fällig oder überfällig', count: due, color: '#e11d48', bgClass: 'bg-rose-50/80 border-rose-200 hover:border-rose-400', barClass: 'bg-rose-600', filterKey: 'DUE' }
+                ];
+                hintEl.textContent = 'Tipp: Gruppe anklicken, um Behandlungsanteile anzuzeigen – oder direkt ins Bestandsbuch wechseln';
+            } else if (currentDashboardChartMode === 'LACTATION') {
+                let lac0 = 0, lac1 = 0, lac23 = 0, lac4plus = 0;
+                appData.animals.forEach(a => {
+                    const grp = getAnimalGroupKey(a, 'LACTATION');
+                    if (grp === 'LAC0') lac0++;
+                    else if (grp === 'LAC1') lac1++;
+                    else if (grp === 'LAC23') lac23++;
+                    else lac4plus++;
+                });
+
+                groups = [
+                    { key: 'LAC0', label: 'Färsen / Jungrinder (0. Lakt.)', sublabel: 'Noch nicht abgekalbt', count: lac0, color: '#0ea5e9', bgClass: 'bg-sky-50/70 border-slate-200', barClass: 'bg-sky-500', filterKey: null },
+                    { key: 'LAC1', label: '1. Laktation (Erstlaktierende)', sublabel: 'Jungkühe', count: lac1, color: '#10b981', bgClass: 'bg-emerald-50/70 border-slate-200', barClass: 'bg-emerald-500', filterKey: null },
+                    { key: 'LAC23', label: '2. – 3. Laktation', sublabel: 'Hauptleistungsgruppe', count: lac23, color: '#295242', bgClass: 'bg-forest-50 border-slate-200', barClass: 'bg-forest-700', filterKey: null },
+                    { key: 'LAC4', label: '4+ Laktationen', sublabel: 'Ältere Milchkühe', count: lac4plus, color: '#8b5cf6', bgClass: 'bg-violet-50/70 border-slate-200', barClass: 'bg-violet-500', filterKey: null }
+                ];
+                hintEl.textContent = 'Gruppe anklicken, um die Behandlungsanteile dieser Laktationsgruppe zu sehen';
+            } else {
+                const breedCounts = {};
+                appData.animals.forEach(a => {
+                    const b = getAnimalGroupKey(a, 'BREED');
+                    breedCounts[b] = (breedCounts[b] || 0) + 1;
+                });
+                const palette = [
+                    { hex: '#295242', bar: 'bg-forest-700', bg: 'bg-forest-50 border-slate-200' },
+                    { hex: '#0284c7', bar: 'bg-sky-600', bg: 'bg-sky-50/70 border-slate-200' },
+                    { hex: '#d97706', bar: 'bg-amber-600', bg: 'bg-amber-50/70 border-slate-200' },
+                    { hex: '#7c3aed', bar: 'bg-violet-600', bg: 'bg-violet-50/70 border-slate-200' },
+                    { hex: '#475569', bar: 'bg-slate-600', bg: 'bg-slate-50 border-slate-200' }
+                ];
+                groups = Object.entries(breedCounts)
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([breedName, count], idx) => {
+                        const style = palette[idx % palette.length];
+                        return {
+                            key: breedName,
+                            label: breedName,
+                            sublabel: 'Rasseanteil im Bestand',
+                            count,
+                            color: style.hex,
+                            bgClass: style.bg,
+                            barClass: style.bar,
+                            filterKey: null
+                        };
+                    });
+                hintEl.textContent = 'Gruppe anklicken, um die Behandlungsanteile dieser Rasse zu sehen';
+            }
+
+            // Donut SVG rendern
+            const svg = document.getElementById('dashboard-donut-svg');
+            const selectedGroupObj = groups.find(g => g.key === selectedDashboardGroupKey);
+            document.getElementById('donut-center-value').textContent = selectedGroupObj ? selectedGroupObj.count : total;
+            document.getElementById('donut-center-label').textContent = selectedGroupObj
+                ? selectedGroupObj.label.split(' ')[0]
+                : (total === 1 ? 'Rind gesamt' : 'Rinder gesamt');
+
+            const cx = 110, cy = 110, radius = 82, strokeWidth = 28;
+            const circumference = 2 * Math.PI * radius;
+
+            if (total === 0) {
+                svg.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${radius}" fill="none" stroke="#e2e8f0" stroke-width="${strokeWidth}"></circle>`;
+            } else {
+                let accumulatedPercent = 0;
+                const segmentsHtml = groups
+                    .filter(g => g.count > 0)
+                    .map(g => {
+                        const pct = g.count / total;
+                        const dashLength = pct * circumference;
+                        const dashGap = circumference - dashLength;
+                        const offset = -accumulatedPercent * circumference;
+                        accumulatedPercent += pct;
+                        const isDimmed = selectedDashboardGroupKey !== 'ALL' && selectedDashboardGroupKey !== g.key;
+
+                        return `<circle cx="${cx}" cy="${cy}" r="${radius}" fill="none"
+                                        stroke="${g.color}" stroke-width="${strokeWidth}"
+                                        stroke-dasharray="${dashLength} ${dashGap}"
+                                        stroke-dashoffset="${offset}"
+                                        opacity="${isDimmed ? '0.35' : '1'}"
+                                        style="cursor:pointer;"
+                                        onclick="selectDashboardGroup('${escapeHtml(g.key)}')"
+                                        class="transition-all duration-300 hover:opacity-85">
+                                    <title>${escapeHtml(g.label)}: ${g.count} Tiere (${Math.round(pct * 100)}%)</title>
+                                </circle>`;
+                    }).join('');
+
+                svg.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${radius}" fill="none" stroke="#f1f5f9" stroke-width="${strokeWidth}"></circle>${segmentsHtml}`;
+            }
+
+            // Balken-Aufschlüsselung rendern
+            const barsContainer = document.getElementById('dashboard-groups-bars');
+            if (total === 0) {
+                barsContainer.innerHTML = `
+                    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-2">
+                        <p class="font-bold text-slate-700">Noch keine Rinder im Bestandsbuch</p>
+                        <p class="text-xs text-slate-500">Lege Tiere manuell an oder importiere deinen Bestand per CSV.</p>
+                    </div>`;
+            } else {
+                barsContainer.innerHTML = groups.map(g => {
+                    const percent = Math.round((g.count / total) * 100);
+                    const isSelected = selectedDashboardGroupKey === g.key;
+                    const ringClass = isSelected ? 'ring-2 ring-forest-800 shadow-sm' : '';
+                    const filterActionBtn = g.filterKey
+                        ? `<button type="button" onclick="event.stopPropagation(); openFilteredHerd('${g.filterKey}')" class="text-[11px] font-bold text-forest-800 underline hover:text-forest-600 ml-2">Bestand filtern</button>`
+                        : '';
+
+                    return `
+                        <div onclick="selectDashboardGroup('${escapeHtml(g.key)}')" class="p-3.5 rounded-2xl border ${g.bgClass} ${ringClass} cursor-pointer transition">
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background-color: ${g.color}"></span>
+                                    <div class="min-w-0">
+                                        <div class="font-extrabold text-sm text-slate-900 leading-tight truncate flex items-center flex-wrap">
+                                            <span>${escapeHtml(g.label)}</span>
+                                            ${filterActionBtn}
+                                        </div>
+                                        <div class="text-[11px] text-slate-500 truncate">${escapeHtml(g.sublabel)}</div>
+                                    </div>
+                                </div>
+                                <div class="text-right shrink-0">
+                                    <span class="text-lg font-extrabold text-slate-900">${percent}%</span>
+                                    <span class="text-xs font-semibold text-slate-600 block">${g.count} ${g.count === 1 ? 'Tier' : 'Tiere'}</span>
+                                </div>
+                            </div>
+                            <div class="w-full h-2.5 bg-white/90 rounded-full overflow-hidden border border-slate-200/70">
+                                <div class="h-full ${g.barClass} rounded-full transition-all duration-500" style="width: ${percent}%"></div>
+                            </div>
+                        </div>`;
+                }).join('');
+            }
+
+            renderDashboardGroupTreatments(groups);
+        }
+
+        // --- TAB 1: BESTANDSBUCH (KOMPAKTE LISTE) ---
+        function setHerdFilter(filterCode) {
+            currentHerdFilter = filterCode;
+            document.querySelectorAll('.filter-pill').forEach(btn => {
+                const isActive = btn.getAttribute('data-filter') === filterCode;
+                btn.className = isActive
+                    ? 'filter-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-forest-800 text-white shrink-0'
+                    : 'filter-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0';
+            });
+            renderHerdList();
+        }
+
+        function renderHerdList() {
+            const query = (document.getElementById('herd-search').value || '').toLowerCase().trim();
+            const queryDigits = query.replace(/\D/g, '');
+            const container = document.getElementById('herd-list');
+
+            const enriched = appData.animals.map(animal => {
+                const status = getAnimalStatus(animal.id);
+                const animalTreatments = appData.treatments
+                    .filter(t => t.animalId === animal.id)
+                    .sort((a, b) => b.date.localeCompare(a.date));
+                const shortCode = getLastFiveFormatted(animal.earTag);
+                return { ...animal, shortCode, status, lastTreatment: animalTreatments[0] || null };
+            });
+
+            const filtered = enriched.filter(a => {
+                const earDigits = String(a.earTag || '').replace(/\D/g, '');
+                const matchesSearch = !query ||
+                                      a.shortCode.toLowerCase().includes(query) ||
+                                      a.earTag.toLowerCase().includes(query) ||
+                                      (queryDigits && earDigits.includes(queryDigits)) ||
+                                      (a.barnNum && a.barnNum.toLowerCase().includes(query));
+                const matchesStatus = currentHerdFilter === 'ALL' || a.status.code === currentHerdFilter;
+                return matchesSearch && matchesStatus;
+            });
+
+            document.getElementById('herd-count-label').textContent = `${filtered.length} von ${appData.animals.length} Tieren`;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="p-8 text-center space-y-1.5">
+                        <p class="font-bold text-slate-700">Keine Tiere gefunden</p>
+                        <p class="text-sm text-slate-500">Passe den Suchbegriff oder den Statusfilter an.</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(animal => {
+                const lastDateText = animal.lastTreatment ? formatDateDE(animal.lastTreatment.date) : '–';
+                const groupLabel = (parseInt(animal.lactation, 10) || 0) === 0 ? 'Färse' : `${animal.lactation}. Lakt.`;
+
+                return `
+                    <div onclick="openAnimalDetail('${animal.id}')" class="px-4 py-3 hover:bg-slate-50 transition cursor-pointer flex items-center justify-between md:grid md:grid-cols-12 md:gap-3">
+                        <div class="min-w-0 pr-2 md:col-span-4">
+                            <div class="flex items-center gap-2">
+                                <span class="font-extrabold font-mono text-sm sm:text-base text-slate-900 truncate">${escapeHtml(animal.shortCode)}</span>
+                                ${animal.barnNum ? `<span class="text-[11px] font-bold bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded border border-slate-200 shrink-0">HB ${escapeHtml(animal.barnNum)}</span>` : ''}
+                            </div>
+                            <div class="text-xs font-mono text-slate-500 truncate mt-0.5">${escapeHtml(animal.earTag)}</div>
+                        </div>
+
+                        <div class="hidden md:block md:col-span-2 text-xs font-semibold text-slate-600 truncate">
+                            ${groupLabel} <span class="text-slate-400">•</span> ${escapeHtml(animal.breed || '–')}
+                        </div>
+
+                        <div class="md:col-span-3 flex items-center justify-end md:justify-start shrink-0 mr-2 md:mr-0">
+                            <span class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold border ${animal.status.badgeClass} inline-flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full ${animal.status.dotClass}"></span>
+                                <span>${animal.status.label}</span>
+                            </span>
+                        </div>
+
+                        <div class="hidden md:block md:col-span-2 text-xs font-semibold text-slate-600">
+                            ${lastDateText}
+                        </div>
+
+                        <div class="md:col-span-1 flex items-center justify-end gap-1 shrink-0" onclick="event.stopPropagation()">
+                            <button type="button" onclick="quickStartCareForAnimal('${animal.id}')" title="Klauenpflege erfassen"
+                                    class="p-2 text-forest-700 hover:bg-forest-100 rounded-xl transition">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+                            </button>
+                            <button type="button" onclick="openDeleteAnimalModal('${animal.id}')" title="Tier löschen"
+                                    class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                            </button>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function quickStartCareForAnimal(animalId) {
+            switchTab('doc');
+            document.getElementById('doc-animal-select').value = animalId;
+        }
+
+        // --- TIER DETAIL MODAL ---
+        function openAnimalDetail(animalId) {
+            const animal = appData.animals.find(a => a.id === animalId);
+            if (!animal) return;
+
+            const status = getAnimalStatus(animal.id);
+            const shortCode = getLastFiveFormatted(animal.earTag);
+            document.getElementById('detail-ear-tag').textContent = animal.earTag;
+            document.getElementById('detail-name').textContent = `${shortCode}${animal.barnNum ? ` (Halsband ${animal.barnNum})` : ''}`;
+
+            const groupLabel = (parseInt(animal.lactation, 10) || 0) === 0 ? 'Färse (0. Lakt.)' : `${animal.lactation}. Laktation`;
+            document.getElementById('detail-meta-grid').innerHTML = `
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                    <span class="text-[11px] font-bold text-slate-500 block">Status</span>
+                    <span class="text-xs font-extrabold text-slate-900 mt-0.5 block">${status.label}</span>
+                </div>
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                    <span class="text-[11px] font-bold text-slate-500 block">Gruppe</span>
+                    <span class="text-xs font-extrabold text-slate-900 mt-0.5 block">${groupLabel}</span>
+                </div>
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                    <span class="text-[11px] font-bold text-slate-500 block">Rasse</span>
+                    <span class="text-xs font-extrabold text-slate-900 mt-0.5 block">${escapeHtml(animal.breed || '–')}</span>
+                </div>
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                    <span class="text-[11px] font-bold text-slate-500 block">Geburtsdatum</span>
+                    <span class="text-xs font-extrabold text-slate-900 mt-0.5 block">${formatDateDE(animal.birthDate)}</span>
+                </div>
+            `;
+
+            document.getElementById('detail-new-care-btn').onclick = () => {
+                closeAnimalDetailModal();
+                quickStartCareForAnimal(animal.id);
+            };
+
+            document.getElementById('detail-delete-animal-btn').onclick = () => {
+                closeAnimalDetailModal();
+                openDeleteAnimalModal(animal.id);
+            };
+
+            const history = appData.treatments
+                .filter(t => t.animalId === animal.id)
+                .sort((a, b) => b.date.localeCompare(a.date));
+
+            const histContainer = document.getElementById('detail-history-list');
+            if (history.length === 0) {
+                histContainer.innerHTML = `<p class="text-sm text-slate-500 bg-slate-50 p-4 rounded-xl border border-slate-200">Noch keine Klauenpflege dokumentiert.</p>`;
+            } else {
+                histContainer.innerHTML = history.map(tr => {
+                    const findingsHtml = (tr.findings && tr.findings.length > 0)
+                        ? tr.findings.map(f => `
+                            <div class="text-xs bg-amber-50 border border-amber-200 rounded-lg p-2 mt-1.5">
+                                <span class="font-extrabold text-slate-900">${f.limb} – ${f.zone}:</span>
+                                <span class="font-bold text-rose-700">${escapeHtml(f.disease)} (Grad ${f.severity})</span>
+                                ${f.measures && f.measures.length ? `<div class="text-slate-600 mt-0.5">Maßnahmen: ${escapeHtml(f.measures.join(', '))}</div>` : ''}
+                            </div>`).join('')
+                        : `<span class="inline-block text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded mt-1">Ohne krankhaften Befund</span>`;
+
+                    return `
+                        <div class="p-3.5 rounded-xl border border-slate-200 bg-white space-y-1">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-extrabold text-slate-900">${formatDateDE(tr.date)}</span>
+                                <span class="text-slate-500">${escapeHtml(tr.practitioner || '')}</span>
+                            </div>
+                            ${tr.routineTrim ? `<div class="text-[11px] font-semibold text-forest-700">✓ Funktioneller Routineschnitt</div>` : ''}
+                            ${findingsHtml}
+                            ${tr.notes ? `<p class="text-xs text-slate-600 pt-1 italic">"${escapeHtml(tr.notes)}"</p>` : ''}
+                        </div>`;
+                }).join('');
+            }
+
+            document.getElementById('modal-animal-detail').classList.remove('hidden');
+        }
+
+        function closeAnimalDetailModal() {
+            document.getElementById('modal-animal-detail').classList.add('hidden');
+        }
+
+        // --- NEUES TIER ANLEGEN & TIER LÖSCHEN ---
+        function openAddAnimalModal() {
+            document.getElementById('modal-add-animal').classList.remove('hidden');
+        }
+
+        function closeAddAnimalModal() {
+            document.getElementById('modal-add-animal').classList.add('hidden');
+        }
+
+        function saveNewAnimal(e) {
+            e.preventDefault();
+            const earTag = document.getElementById('add-ear-tag').value.trim();
+            const barnNum = document.getElementById('add-barn-num').value.trim();
+            const breed = document.getElementById('add-breed').value;
+            const lactation = parseInt(document.getElementById('add-lactation').value, 10) || 0;
+            const birthDate = document.getElementById('add-birth-date').value;
+
+            if (!earTag) return;
+
+            const shortCode = getLastFiveFormatted(earTag);
+            const newAnimal = {
+                id: 'cow-' + Date.now(),
+                earTag,
+                name: shortCode,
+                barnNum,
+                breed,
+                birthDate,
+                lactation
+            };
+            appData.animals.unshift(newAnimal);
+
+            if (typeof window.persistHerdChange === 'function') {
+                window.persistHerdChange({ action: 'CREATE_ANIMAL', animalId: newAnimal.id });
+            } else {
+                saveData();
+            }
+            closeAddAnimalModal();
+            e.target.reset();
+            renderHerdList();
+            if (currentTab === 'dashboard') renderDashboard();
+            showToast(`Rind "${shortCode}" wurde im Backend gespeichert.`);
+        }
+
+        function openDeleteAnimalModal(animalId) {
+            const animal = appData.animals.find(a => a.id === animalId);
+            if (!animal) return;
+            animalIdToDelete = animalId;
+            const shortCode = getLastFiveFormatted(animal.earTag);
+            document.getElementById('delete-animal-subtitle').textContent = `${animal.earTag}${animal.barnNum ? ` (Halsband ${animal.barnNum})` : ''}`;
+            document.getElementById('delete-animal-name-highlight').textContent = `${shortCode} (${animal.earTag})`;
+            document.getElementById('modal-delete-animal').classList.remove('hidden');
+        }
+
+        function closeDeleteAnimalModal() {
+            animalIdToDelete = null;
+            document.getElementById('modal-delete-animal').classList.add('hidden');
+        }
+
+        function executeDeleteAnimal() {
+            if (!animalIdToDelete) return;
+            const deletedId = animalIdToDelete;
+            const animal = appData.animals.find(a => a.id === deletedId);
+            const removedCode = animal ? getLastFiveFormatted(animal.earTag) : 'Rind';
+
+            appData.animals = appData.animals.filter(a => a.id !== deletedId);
+            appData.treatments = appData.treatments.filter(t => t.animalId !== deletedId);
+            appData.tasks = appData.tasks.filter(t => t.animalId !== deletedId);
+
+            if (typeof window.persistHerdChange === 'function') {
+                window.persistHerdChange({ action: 'DELETE_ANIMAL', animalId: deletedId });
+            } else {
+                saveData();
+            }
+            closeDeleteAnimalModal();
+            updateBadgesAndHeader();
+            renderHerdList();
+            if (currentTab === 'dashboard') renderDashboard();
+            showToast(`"${removedCode}" wurde im Backend gelöscht.`);
+        }
+
+        // --- TAB 2: PFLEGE ERFASSEN & KLAUENSCHEMA ---
+        function prepareDocForm() {
+            const searchInput = document.getElementById('doc-eartag-search');
+            filterDocAnimalOptions(searchInput ? searchInput.value : '');
+
+            if (!document.getElementById('doc-date').value) {
+                document.getElementById('doc-date').value = getRelativeDateStr(0);
+            }
+            if (!document.getElementById('doc-practitioner').value) {
+                document.getElementById('doc-practitioner').value = appData.settings.defaultPractitioner || '';
+            }
+            renderHoofSchema();
+        }
+
+        function filterDocAnimalOptions(rawQuery) {
+            const select = document.getElementById('doc-animal-select');
+            if (!select) return;
+            const prevVal = select.value;
+            const query = String(rawQuery ?? document.getElementById('doc-eartag-search')?.value ?? '').toLowerCase().trim();
+            const queryDigits = query.replace(/\D/g, '');
+
+            const matches = appData.animals.filter(a => {
+                if (!query) return true;
+                const shortCode = getLastFiveFormatted(a.earTag).toLowerCase();
+                const fullEar = String(a.earTag || '').toLowerCase();
+                const earDigits = fullEar.replace(/\D/g, '');
+                const barn = String(a.barnNum || '').toLowerCase();
+                return shortCode.includes(query) ||
+                       fullEar.includes(query) ||
+                       (queryDigits && earDigits.includes(queryDigits)) ||
+                       barn.includes(query);
+            });
+
+            if (matches.length === 0) {
+                select.innerHTML = `<option value="">-- Keine passende Ohrmarke gefunden --</option>`;
+                return;
+            }
+
+            select.innerHTML = matches.map(a => {
+                const shortCode = getLastFiveFormatted(a.earTag);
+                const barnPart = a.barnNum ? ` • HB ${escapeHtml(a.barnNum)}` : '';
+                return `<option value="${a.id}">${escapeHtml(shortCode)}${barnPart} (${escapeHtml(a.earTag)})</option>`;
+            }).join('');
+
+            if (prevVal && matches.some(a => a.id === prevVal)) {
+                select.value = prevVal;
+            } else {
+                select.value = matches[0].id;
+            }
+        }
+
+        function deleteFindingIndex(idx) {
+            currentFindings.splice(idx, 1);
+            renderHoofSchema();
+        }
+
+        function getZoneStyle(finding) {
+            if (!finding) {
+                return 'bg-slate-50 border-slate-300 text-slate-700 hover:bg-slate-100';
+            }
+            if (finding.severity >= 3) {
+                return 'bg-rose-100 border-rose-600 text-rose-950 font-extrabold';
+            }
+            if (finding.severity === 2) {
+                return 'bg-orange-100 border-orange-500 text-orange-950 font-extrabold';
+            }
+            return 'bg-amber-100 border-amber-500 text-amber-950 font-extrabold';
+        }
+
+        function renderHoofSchema() {
+            const grid = document.getElementById('hoof-schema-grid');
+            if (!grid) return;
+
+            const limbs = ['VL', 'VR', 'HL', 'HR'];
+            const zones = ['AK', 'IK', 'ZKS'];
+
+            grid.innerHTML = limbs.map(limb => {
+                const limbFindings = currentFindings.filter(f => f.limb === limb);
+                const zoneButtonsHtml = zones.map(zone => {
+                    const finding = limbFindings.find(f => f.zone === zone);
+                    const zoneStyle = getZoneStyle(finding);
+                    const statusLabel = finding
+                        ? `${escapeHtml(finding.disease)} (Grad ${finding.severity})`
+                        : 'Kein Befund';
+                    const measuresHint = finding && Array.isArray(finding.measures) && finding.measures.length > 0
+                        ? `<div class="text-[11px] opacity-80 truncate mt-0.5">${escapeHtml(finding.measures.join(', '))}</div>`
+                        : '';
+
+                    return `
+                        <button type="button" onclick="openZoneModal('${limb}', '${zone}')"
+                                class="hoof-zone w-full p-3 rounded-xl border text-left transition ${zoneStyle}">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-extrabold uppercase tracking-wider">${zone}</span>
+                                <span class="text-[11px] font-bold">${finding ? `Grad ${finding.severity}` : 'OK'}</span>
+                            </div>
+                            <div class="text-xs mt-1 truncate">${statusLabel}</div>
+                            ${measuresHint}
+                        </button>`;
+                }).join('');
+
+                return `
+                    <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-200/80 pb-2">
+                            <span class="font-extrabold text-sm text-slate-900">${LIMB_LABELS[limb]}</span>
+                            <span class="text-xs font-bold ${limbFindings.length > 0 ? 'text-rose-700' : 'text-slate-500'}">
+                                ${limbFindings.length} ${limbFindings.length === 1 ? 'Befund' : 'Befunde'}
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            ${zoneButtonsHtml}
+                        </div>
+                    </div>`;
+            }).join('');
+
+            renderActiveFindingsSummary();
+        }
+
+        function renderActiveFindingsSummary() {
+            const container = document.getElementById('active-findings-summary');
+            if (!container) return;
+
+            if (currentFindings.length === 0) {
+                container.innerHTML = `
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500">
+                        Aktuell sind keine krankhaften Befunde am Klauenschema markiert.
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Erfasste Befunde (${currentFindings.length})</div>
+                <div class="space-y-2">
+                    ${currentFindings.map((f, idx) => `
+                        <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 flex items-start justify-between gap-3">
+                            <div class="text-xs space-y-0.5 min-w-0">
+                                <div class="font-extrabold text-slate-900">
+                                    ${f.limb} – ${f.zone}: <span class="text-rose-700">${escapeHtml(f.disease)}</span> (Schweregrad ${f.severity})
+                                </div>
+                                ${Array.isArray(f.measures) && f.measures.length > 0
+                                    ? `<div class="text-slate-600">Maßnahmen: ${escapeHtml(f.measures.join(', '))}</div>`
+                                    : ''}
+                            </div>
+                            <button type="button" onclick="deleteFindingIndex(${idx})"
+                                    class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold shrink-0 transition">
+                                Entfernen
+                            </button>
+                        </div>`).join('')}
+                </div>`;
+        }
+
+        function toggleFollowupFields() {
+            const cb = document.getElementById('doc-schedule-followup');
+            const fields = document.getElementById('followup-fields');
+            if (!cb || !fields) return;
+            fields.classList.toggle('hidden', !cb.checked);
+        }
+
+        function resetCareForm() {
+            currentFindings = [];
+            const searchInput = document.getElementById('doc-eartag-search');
+            if (searchInput) searchInput.value = '';
+            const dateInput = document.getElementById('doc-date');
+            if (dateInput) dateInput.value = getRelativeDateStr(0);
+            const pracInput = document.getElementById('doc-practitioner');
+            if (pracInput) pracInput.value = appData.settings.defaultPractitioner || '';
+            const routineCb = document.getElementById('doc-routine-trim');
+            if (routineCb) routineCb.checked = true;
+            const followupCb = document.getElementById('doc-schedule-followup');
+            if (followupCb) followupCb.checked = false;
+            const followupTitle = document.getElementById('doc-followup-title');
+            if (followupTitle) followupTitle.value = '';
+            const followupDate = document.getElementById('doc-followup-date');
+            if (followupDate) followupDate.value = '';
+            const notesInput = document.getElementById('doc-notes');
+            if (notesInput) notesInput.value = '';
+            toggleFollowupFields();
+            filterDocAnimalOptions('');
+            renderHoofSchema();
+        }
+
+        function openZoneModal(limb, zone) {
+            activeZoneEdit = { limb, zone };
+            document.getElementById('zone-modal-title').textContent = `${LIMB_LABELS[limb]} – ${ZONE_LABELS[zone]}`;
+
+            const existing = currentFindings.find(f => f.limb === limb && f.zone === zone);
+            document.getElementById('zone-disease').value = existing ? existing.disease : '';
+
+            const sevVal = existing ? String(existing.severity) : '1';
+            document.querySelectorAll('input[name="zone-severity"]').forEach(r => {
+                r.checked = r.value === sevVal;
+            });
+
+            document.querySelectorAll('.zone-measure').forEach(cb => {
+                cb.checked = existing ? existing.measures.includes(cb.value) : false;
+            });
+
+            document.getElementById('modal-zone-finding').classList.remove('hidden');
+        }
+
+        function closeZoneModal() {
+            activeZoneEdit = null;
+            document.getElementById('modal-zone-finding').classList.add('hidden');
+        }
+
+        function removeZoneFinding() {
+            if (!activeZoneEdit) return;
+            currentFindings = currentFindings.filter(f => !(f.limb === activeZoneEdit.limb && f.zone === activeZoneEdit.zone));
+            closeZoneModal();
+            renderHoofSchema();
+        }
+
+        function saveZoneFinding() {
+            if (!activeZoneEdit) return;
+            const disease = document.getElementById('zone-disease').value;
+            if (!disease) {
+                removeZoneFinding();
+                return;
+            }
+
+            const severity = parseInt(document.querySelector('input[name="zone-severity"]:checked').value, 10) || 1;
+            const measures = Array.from(document.querySelectorAll('.zone-measure:checked')).map(cb => cb.value);
+
+            currentFindings = currentFindings.filter(f => !(f.limb === activeZoneEdit.limb && f.zone === activeZoneEdit.zone));
+            currentFindings.push({
+                limb: activeZoneEdit.limb,
+                zone: activeZoneEdit.zone,
+                disease,
+                severity,
+                measures
+            });
+
+            // Automatischen Nachbehandlungsvorschlag aktivieren
+            autoSuggestFollowup(disease, measures);
+            closeZoneModal();
+            renderHoofSchema();
+        }
+
+        function autoSuggestFollowup(disease, measures) {
+            const intervals = appData.settings.intervals;
+            let days = 0;
+            let title = '';
+
+            if (measures.includes('Verband angelegt')) {
+                days = intervals.bandage || 4;
+                title = `Verband wechseln / abnehmen (${disease})`;
+            } else if (measures.includes('Klotz geklebt')) {
+                days = intervals.block || 28;
+                title = `Klotzkontrolle / -abnahme (${disease})`;
+            } else if (disease.toLowerCase().includes('mortellaro')) {
+                days = intervals.dd || 7;
+                title = `Mortellaro-Nachkontrolle (${disease})`;
+            } else if (disease.toLowerCase().includes('sohlengeschwür') || disease.toLowerCase().includes('weiße-linie')) {
+                days = intervals.ulcer || 14;
+                title = `Defekt-Nachkontrolle (${disease})`;
+            }
+
+            if (days > 0) {
+                document.getElementById('doc-schedule-followup').checked = true;
+                toggleFollowupFields();
+                document.getElementById('doc-followup-title').value = title;
+                document.getElementById('doc-followup-date').value = getRelativeDateStr(days);
+            }
+        }
+
+        function saveCareRecord(e) {
+            e.preventDefault();
+            const animalId = document.getElementById('doc-animal-select').value;
+            const date = document.getElementById('doc-date').value;
+            const practitioner = document.getElementById('doc-practitioner').value.trim();
+            const routineTrim = document.getElementById('doc-routine-trim').checked;
+            const notes = document.getElementById('doc-notes').value.trim();
+
+            if (!animalId || !date) return;
+
+            const treatmentId = 'tr-' + Date.now();
+            appData.treatments.unshift({
+                id: treatmentId,
+                animalId,
+                date,
+                practitioner,
+                routineTrim,
+                notes,
+                findings: JSON.parse(JSON.stringify(currentFindings))
+            });
+
+            if (document.getElementById('doc-schedule-followup').checked) {
+                const fTitle = document.getElementById('doc-followup-title').value.trim() || 'Nachbehandlung / Klauenkontrolle';
+                const fDate = document.getElementById('doc-followup-date').value || getRelativeDateStr(7);
+                appData.tasks.unshift({
+                    id: 'task-' + Date.now(),
+                    animalId,
+                    treatmentId,
+                    title: fTitle,
+                    dueDate: fDate,
+                    status: 'OPEN'
+                });
+            }
+
+            saveData();
+            updateBadgesAndHeader();
+            resetCareForm();
+            showToast('Klauenpflege wurde gespeichert!');
+            switchTab('herd');
+        }
+
+        // --- TAB 3: AUFGABEN ---
+        function setTaskFilter(filter) {
+            currentTaskFilter = filter;
+            document.getElementById('task-filter-OPEN').className = filter === 'OPEN'
+                ? 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-forest-800 text-white transition'
+                : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+            document.getElementById('task-filter-DONE').className = filter === 'DONE'
+                ? 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-forest-800 text-white transition'
+                : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+            renderTasksList();
+        }
+
+        function renderTasksList() {
+            const container = document.getElementById('tasks-list');
+            const today = getRelativeDateStr(0);
+
+            const tasks = appData.tasks
+                .filter(t => t.status === currentTaskFilter)
+                .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+
+            if (tasks.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white p-8 rounded-2xl border border-slate-200 text-center space-y-1">
+                        <p class="font-bold text-slate-800">${currentTaskFilter === 'OPEN' ? 'Keine offenen Nachbehandlungen!' : 'Noch keine erledigten Aufgaben.'}</p>
+                        <p class="text-xs text-slate-500">Alle anstehenden Termine werden hier automatisch gelistet.</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = tasks.map(task => {
+                const animal = appData.animals.find(a => a.id === task.animalId);
+                const cowCode = animal ? getAnimalDisplayLabel(animal) : 'Unbekanntes Tier';
+                const earTag = animal ? animal.earTag : '';
+
+                let urgencyBadge = '';
+                let cardBorder = 'border-slate-200';
+                if (task.status === 'OPEN') {
+                    if (task.dueDate < today) {
+                        urgencyBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800 border border-rose-200">Überfällig (${formatDateDE(task.dueDate)})</span>`;
+                        cardBorder = 'border-rose-300 bg-rose-50/30';
+                    } else if (task.dueDate === today) {
+                        urgencyBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300">Heute fällig</span>`;
+                        cardBorder = 'border-amber-300 bg-amber-50/30';
+                    } else {
+                        urgencyBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">Fällig: ${formatDateDE(task.dueDate)}</span>`;
+                    }
+                } else {
+                    urgencyBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Erledigt</span>`;
+                }
+
+                return `
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border ${cardBorder} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-extrabold font-mono text-base text-slate-900">${escapeHtml(cowCode)}</span>
+                                <span class="text-xs font-mono text-slate-500">${escapeHtml(earTag)}</span>
+                                ${urgencyBadge}
+                            </div>
+                            <p class="text-sm font-semibold text-slate-700">${escapeHtml(task.title)}</p>
+                        </div>
+
+                        ${task.status === 'OPEN' ? `
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="postponeTask('${task.id}', 3)" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition">
+                                +3 Tage
+                            </button>
+                            <button type="button" onclick="completeTask('${task.id}')" class="px-4 py-2 bg-forest-800 hover:bg-forest-700 text-white text-xs font-extrabold rounded-xl shadow-sm transition">
+                                ✓ Erledigt
+                            </button>
+                        </div>` : ''}
+                    </div>`;
+            }).join('');
+        }
+
+        function completeTask(taskId) {
+            const task = appData.tasks.find(t => t.id === taskId);
+            if (!task) return;
+            task.status = 'DONE';
+            saveData();
+            updateBadgesAndHeader();
+            renderTasksList();
+            showToast('Aufgabe als erledigt markiert.');
+        }
+
+        function postponeTask(taskId, days) {
+            const task = appData.tasks.find(t => t.id === taskId);
+            if (!task) return;
+            const base = new Date(task.dueDate + 'T00:00:00');
+            base.setDate(base.getDate() + days);
+            const y = base.getFullYear();
+            const m = String(base.getMonth() + 1).padStart(2, '0');
+            const d = String(base.getDate()).padStart(2, '0');
+            task.dueDate = `${y}-${m}-${d}`;
+            saveData();
+            updateBadgesAndHeader();
+            renderTasksList();
+            showToast(`Termin um ${days} Tage verschoben.`);
+        }
+
+        // --- TAB 4: OPTIONEN & EXPORT ---
+        function loadSettingsForm() {
+            document.getElementById('set-farm-name').value = appData.settings.farmName || '';
+            document.getElementById('set-default-practitioner').value = appData.settings.defaultPractitioner || '';
+            document.getElementById('set-int-bandage').value = appData.settings.intervals.bandage || 4;
+            document.getElementById('set-int-block').value = appData.settings.intervals.block || 28;
+            document.getElementById('set-int-dd').value = appData.settings.intervals.dd || 7;
+            document.getElementById('set-int-ulcer').value = appData.settings.intervals.ulcer || 14;
+            updateDomainShareLink();
+        }
+
+        function sanitizeDomainInput(raw) {
+            return String(raw || '')
+                .trim()
+                .replace(/^https?:\/\//i, '')
+                .replace(/\/.*$/, '')
+                .toLowerCase();
+        }
+
+        function getActiveWorkspaceForLink() {
+            const wsInput = document.getElementById('set-shared-workspace');
+            const rawCode = wsInput && wsInput.value ? wsInput.value : 'SONNENGRUND-HERDE';
+            return String(rawCode).toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 40) || 'SONNENGRUND-HERDE';
+        }
+
+        function updateDomainShareLink() {
+            const domInput = document.getElementById('set-custom-domain');
+            const shareInput = document.getElementById('set-domain-share-url');
+            if (!shareInput) return;
+
+            const cleanedDomain = sanitizeDomainInput(domInput ? domInput.value : '');
+            const code = getActiveWorkspaceForLink();
+            const query = `?betrieb=${encodeURIComponent(code)}`;
+
+            if (cleanedDomain) {
+                shareInput.value = `https://${cleanedDomain}/${query}`;
+            } else if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+                shareInput.value = `${window.location.origin}${window.location.pathname}${query}`;
+            } else {
+                shareInput.value = `https://ihre-domain.de/${query}`;
+            }
+        }
+
+        function saveCustomDomain() {
+            const domInput = document.getElementById('set-custom-domain');
+            const cleaned = sanitizeDomainInput(domInput ? domInput.value : '');
+            if (domInput) domInput.value = cleaned;
+            try {
+                if (cleaned) {
+                    localStorage.setItem(DOMAIN_PREF_KEY, cleaned);
+                } else {
+                    localStorage.removeItem(DOMAIN_PREF_KEY);
+                }
+            } catch (e) {}
+            updateDomainShareLink();
+            showToast(cleaned ? `Domain "${cleaned}" für den Team-Link gespeichert.` : 'Benutzerdefinierte Domain entfernt.');
+        }
+
+        function copyDomainShareLink() {
+            updateDomainShareLink();
+            const shareInput = document.getElementById('set-domain-share-url');
+            if (!shareInput || !shareInput.value) return;
+            shareInput.select();
+            shareInput.setSelectionRange(0, shareInput.value.length);
+            try {
+                document.execCommand('copy');
+                showToast('Team-Link in die Zwischenablage kopiert.');
+            } catch (e) {
+                showToast('Link markiert – bitte mit Strg+C / Cmd+C kopieren.');
+            }
+        }
+
+        function saveSettings(e) {
+            e.preventDefault();
+            appData.settings.farmName = document.getElementById('set-farm-name').value.trim();
+            appData.settings.defaultPractitioner = document.getElementById('set-default-practitioner').value.trim();
+            const backendInput = document.getElementById('set-backend-url');
+            if (backendInput && typeof window.setBackendEndpointUrl === 'function') {
+                window.setBackendEndpointUrl(backendInput.value);
+            }
+            appData.settings.intervals = {
+                bandage: parseInt(document.getElementById('set-int-bandage').value, 10) || 4,
+                block: parseInt(document.getElementById('set-int-block').value, 10) || 28,
+                dd: parseInt(document.getElementById('set-int-dd').value, 10) || 7,
+                ulcer: parseInt(document.getElementById('set-int-ulcer').value, 10) || 14
+            };
+            saveData();
+            updateBadgesAndHeader();
+            showToast('Einstellungen gespeichert.');
+        }
+
+        function exportDataCSV() {
+            const header = ['Ohrmarke', 'Name', 'StallNr', 'Rasse', 'Geburtsdatum', 'Laktation', 'Status', 'LetztePflege'];
+            const rows = appData.animals.map(a => {
+                const st = getAnimalStatus(a.id).label;
+                const trs = appData.treatments.filter(t => t.animalId === a.id).sort((x, y) => y.date.localeCompare(x.date));
+                const last = trs[0] ? trs[0].date : '';
+                return [a.earTag, a.name, a.barnNum || '', a.breed || '', a.birthDate || '', a.lactation ?? 0, st, last]
+                    .map(v => `"${String(v).replace(/"/g, '""')}"`)
+                    .join(';');
+            });
+            const csvContent = '\uFEFF' + [header.join(';'), ...rows].join('\n');
+            triggerDownload(csvContent, `KlauenProfi_Bestand_${getRelativeDateStr(0)}.csv`, 'text/csv;charset=utf-8;');
+        }
+
+        function exportDataJSON() {
+            const jsonStr = JSON.stringify(appData, null, 2);
+            triggerDownload(jsonStr, `KlauenProfi_Backup_${getRelativeDateStr(0)}.json`, 'application/json');
+        }
+
+        function triggerDownload(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        }
+
+        function openResetConfirmModal() {
+            document.getElementById('modal-reset-confirm').classList.remove('hidden');
+        }
+
+        function closeResetConfirmModal() {
+            document.getElementById('modal-reset-confirm').classList.add('hidden');
+        }
+
+        function executeDataReset() {
+            appData = getDefaultData();
+            if (typeof window.persistHerdChange === 'function') {
+                window.persistHerdChange({ action: 'RESET_HERD' });
+            } else {
+                saveData();
+            }
+            closeResetConfirmModal();
+            updateBadgesAndHeader();
+            switchTab('dashboard');
+            showToast('Beispieldaten wurden im Backend wiederhergestellt.');
+        }
+
+        // --- CSV-IMPORT FÜR BESTANDSBUCH ---
+        function openCsvImportModal() {
+            document.getElementById('csv-raw-text').value = '';
+            document.getElementById('csv-selected-filename').textContent = 'Unterstützt Semikolon (;), Komma (,) & Tabulator (UTF-8 & Excel)';
+            document.getElementById('csv-mapping-section').classList.add('hidden');
+            document.getElementById('csv-execute-btn').disabled = true;
+            csvParsedRows = [];
+            document.getElementById('modal-csv-import').classList.remove('hidden');
+        }
+
+        function closeCsvImportModal() {
+            document.getElementById('modal-csv-import').classList.add('hidden');
+        }
+
+        function downloadCsvTemplate() {
+            const template = '\uFEFFOhrmarke;Halsbandnummer;Rasse;Geburtsdatum;Laktation\nDE 08 341 55001;108;Fleckvieh;2022-04-12;2\nDE 08 341 55002;;Holstein-Schwarzbunt;2023-09-01;1\nDE 08 341 55003;110;Braunvieh;2024-03-15;0';
+            triggerDownload(template, 'KlauenProfi_Import_Vorlage.csv', 'text/csv;charset=utf-8;');
+        }
+
+        function handleCsvDragOver(e) {
+            e.preventDefault();
+            document.getElementById('csv-dropzone').classList.add('border-forest-600', 'bg-forest-50');
+        }
+
+        function handleCsvDragLeave(e) {
+            e.preventDefault();
+            document.getElementById('csv-dropzone').classList.remove('border-forest-600', 'bg-forest-50');
+        }
+
+        function handleCsvDrop(e) {
+            e.preventDefault();
+            handleCsvDragLeave(e);
+            const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            if (file) readCsvFile(file);
+        }
+
+        function handleCsvFileSelect(e) {
+            const file = e.target.files && e.target.files[0];
+            if (file) readCsvFile(file);
+        }
+
+        function readCsvFile(file) {
+            document.getElementById('csv-selected-filename').textContent = `Ausgewählt: ${file.name}`;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                const buffer = evt.target.result;
+                let text = new TextDecoder('utf-8').decode(buffer);
+                if (text.includes('\uFFFD')) {
+                    text = new TextDecoder('windows-1252').decode(buffer);
+                }
+                document.getElementById('csv-raw-text').value = text.replace(/^\uFEFF/, '');
+                parseCsvInput();
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function detectDelimiter(sampleLine) {
+            const counts = {
+                ';': (sampleLine.match(/;/g) || []).length,
+                ',': (sampleLine.match(/,/g) || []).length,
+                '\t': (sampleLine.match(/\t/g) || []).length
+            };
+            if (counts[';'] >= counts[','] && counts[';'] >= counts['\t'] && counts[';'] > 0) return ';';
+            if (counts['\t'] > counts[','] && counts['\t'] > 0) return '\t';
+            if (counts[','] > 0) return ',';
+            return ';';
+        }
+
+        function splitCsvLine(line, delimiter) {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (ch === '"') {
+                    if (inQuotes && line[i + 1] === '"') {
+                        current += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (ch === delimiter && !inQuotes) {
+                    result.push(current.trim());
+                    current = '';
+                } else {
+                    current += ch;
+                }
+            }
+            result.push(current.trim());
+            return result;
+        }
+
+        function parseCsvInput() {
+            const raw = document.getElementById('csv-raw-text').value.trim();
+            const mappingSection = document.getElementById('csv-mapping-section');
+
+            if (!raw) {
+                mappingSection.classList.add('hidden');
+                document.getElementById('csv-execute-btn').disabled = true;
+                csvParsedRows = [];
+                return;
+            }
+
+            const lines = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
+            if (lines.length === 0) return;
+
+            csvDelimiter = detectDelimiter(lines[0]);
+            const delimName = csvDelimiter === '\t' ? 'Tabulator' : csvDelimiter;
+            document.getElementById('csv-delimiter-badge').textContent = `Trennzeichen: ${delimName}`;
+
+            csvParsedRows = lines.map(l => splitCsvLine(l, csvDelimiter));
+            const hasHeader = document.getElementById('csv-has-header').checked;
+            const colCount = Math.max(...csvParsedRows.map(r => r.length));
+            const headers = hasHeader
+                ? csvParsedRows[0]
+                : Array.from({ length: colCount }, (_, i) => `Spalte ${i + 1}`);
+
+            const fieldIds = ['earTag', 'barnNum', 'breed', 'birthDate', 'lactation'];
+            fieldIds.forEach(field => {
+                const sel = document.getElementById(`map-${field}`);
+                sel.innerHTML = `<option value="-1">-- Nicht zuordnen --</option>` +
+                    headers.map((h, idx) => `<option value="${idx}">${escapeHtml(h || `Spalte ${idx + 1}`)}</option>`).join('');
+            });
+
+            // Automatische Spaltenerkennung
+            headers.forEach((h, idx) => {
+                const norm = String(h).toLowerCase().replace(/[^a-z0-9äöüß]/g, '');
+                if (norm.includes('ohrmarke') || norm.includes('eartag') || norm.includes('lebensnummer') || norm === 'id') {
+                    document.getElementById('map-earTag').value = String(idx);
+                } else if (norm.includes('halsband') || norm.includes('stall') || norm.includes('nummer') || norm === 'nr' || norm === 'hb') {
+                    document.getElementById('map-barnNum').value = String(idx);
+                } else if (norm.includes('rasse') || norm.includes('breed')) {
+                    document.getElementById('map-breed').value = String(idx);
+                } else if (norm.includes('geburt') || norm.includes('birth')) {
+                    document.getElementById('map-birthDate').value = String(idx);
+                } else if (norm.includes('lakt') || norm.includes('lact')) {
+                    document.getElementById('map-lactation').value = String(idx);
+                }
+            });
+
+            mappingSection.classList.remove('hidden');
+            renderCsvPreview();
+        }
+
+        function getMappedCsvRecords() {
+            const hasHeader = document.getElementById('csv-has-header').checked;
+            const dataRows = hasHeader ? csvParsedRows.slice(1) : csvParsedRows;
+            const idxEar = parseInt(document.getElementById('map-earTag').value, 10);
+            const idxBarn = parseInt(document.getElementById('map-barnNum').value, 10);
+            const idxBreed = parseInt(document.getElementById('map-breed').value, 10);
+            const idxBirth = parseInt(document.getElementById('map-birthDate').value, 10);
+            const idxLac = parseInt(document.getElementById('map-lactation').value, 10);
+            const dupMode = document.getElementById('csv-duplicate-mode').value;
+
+            return dataRows.map(row => {
+                const earTag = idxEar >= 0 ? (row[idxEar] || '').trim() : '';
+                const shortCode = earTag ? getLastFiveFormatted(earTag) : '';
+                const barnNum = idxBarn >= 0 ? (row[idxBarn] || '').trim() : '';
+                const breed = idxBreed >= 0 && row[idxBreed] ? row[idxBreed].trim() : 'Fleckvieh';
+                const birthDate = idxBirth >= 0 ? normalizeDateInput(row[idxBirth] || '') : '';
+                const lactation = idxLac >= 0 ? (parseInt(row[idxLac], 10) || 0) : 1;
+
+                const isValid = earTag.length > 0;
+                const existing = isValid
+                    ? appData.animals.find(a => a.earTag.replace(/\s+/g, '').toLowerCase() === earTag.replace(/\s+/g, '').toLowerCase())
+                    : null;
+
+                let action = 'NEW';
+                if (!isValid) action = 'INVALID';
+                else if (existing) action = dupMode === 'UPDATE' ? 'UPDATE' : 'SKIP';
+
+                return { earTag, shortCode, barnNum, breed, birthDate, lactation, action, existingId: existing ? existing.id : null };
+            });
+        }
+
+        function normalizeDateInput(val) {
+            const v = val.trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+            const deMatch = v.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+            if (deMatch) {
+                return `${deMatch[3]}-${deMatch[2].padStart(2, '0')}-${deMatch[1].padStart(2, '0')}`;
+            }
+            return '';
+        }
+
+        function renderCsvPreview() {
+            const records = getMappedCsvRecords();
+            const tbody = document.getElementById('csv-preview-tbody');
+            const validCount = records.filter(r => r.action === 'NEW' || r.action === 'UPDATE').length;
+
+            document.getElementById('csv-preview-stats').textContent = `${validCount} importierbare Zeile(n) von ${records.length}`;
+            document.getElementById('csv-execute-btn').disabled = validCount === 0;
+
+            tbody.innerHTML = records.slice(0, 50).map(r => {
+                let badge = `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Neu</span>`;
+                if (r.action === 'UPDATE') badge = `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">Update</span>`;
+                if (r.action === 'SKIP') badge = `<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-bold">Überspringen</span>`;
+                if (r.action === 'INVALID') badge = `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">Fehlt Ohrmarke</span>`;
+
+                return `
+                    <tr>
+                        <td class="px-3 py-2">${badge}</td>
+                        <td class="px-3 py-2 font-mono">${escapeHtml(r.earTag || '–')}</td>
+                        <td class="px-3 py-2 font-mono font-bold">${escapeHtml(r.shortCode || '–')}</td>
+                        <td class="px-3 py-2">${escapeHtml(r.barnNum || '–')}</td>
+                        <td class="px-3 py-2">${escapeHtml(r.breed)}</td>
+                        <td class="px-3 py-2">${r.lactation}</td>
+                    </tr>`;
+            }).join('');
+        }
+
+        function executeCsvImport() {
+            const records = getMappedCsvRecords();
+            let addedCount = 0;
+            let updatedCount = 0;
+            let skippedCount = 0;
+
+            records.forEach((r, idx) => {
+                if (r.action === 'NEW') {
+                    appData.animals.unshift({
+                        id: 'cow-' + Date.now() + '-' + idx,
+                        earTag: r.earTag,
+                        name: r.shortCode,
+                        barnNum: r.barnNum,
+                        breed: r.breed,
+                        birthDate: r.birthDate,
+                        lactation: r.lactation
+                    });
+                    addedCount++;
+                } else if (r.action === 'UPDATE' && r.existingId) {
+                    const target = appData.animals.find(a => a.id === r.existingId);
+                    if (target) {
+                        target.name = r.shortCode;
+                        if (r.barnNum) target.barnNum = r.barnNum;
+                        if (r.breed) target.breed = r.breed;
+                        if (r.birthDate) target.birthDate = r.birthDate;
+                        target.lactation = r.lactation;
+                        updatedCount++;
+                    }
+                } else {
+                    skippedCount++;
+                }
+            });
+
+            saveData();
+            closeCsvImportModal();
+            updateBadgesAndHeader();
+            renderHerdList();
+            if (currentTab === 'dashboard') renderDashboard();
+
+            const parts = [];
+            if (addedCount > 0) parts.push(`${addedCount} neu`);
+            if (updatedCount > 0) parts.push(`${updatedCount} aktualisiert`);
+            if (skippedCount > 0) parts.push(`${skippedCount} übersprungen`);
+            if (typeof window.persistHerdChange === 'function') {
+                window.persistHerdChange({ action: 'CSV_IMPORT', addedCount, updatedCount });
+            } else {
+                saveData();
+            }
+            showToast(`CSV-Import im Backend gespeichert (${parts.join(', ')}).`);
+        }
+
+        // --- INITIALISIERUNG ---
+        // Initialisierung wird durch den Cloud-Sync- und DOMContentLoaded-Handler gesteuert
+    </script>
+</body>
+</html>
