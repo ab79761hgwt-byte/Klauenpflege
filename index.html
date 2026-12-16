@@ -931,10 +931,14 @@
                 if (!response.ok) return null;
                 const data = await response.json();
                 if (Array.isArray(data)) {
-                    return data;
+                    return { animals: data };
                 }
-                if (data && Array.isArray(data.animals)) {
-                    return data.animals;
+                if (data && typeof data === 'object') {
+                    return {
+                        animals: Array.isArray(data.animals) ? data.animals : null,
+                        treatments: Array.isArray(data.treatments) ? data.treatments : null,
+                        tasks: Array.isArray(data.tasks) ? data.tasks : null
+                    };
                 }
                 return null;
             } catch (e) {
@@ -956,7 +960,9 @@
                         updatedAt: new Date().toISOString(),
                         action: changeMeta.action || 'HERD_UPDATE',
                         animalId: changeMeta.animalId || null,
-                        animals: appData.animals
+                        animals: appData.animals,
+                        treatments: appData.treatments,
+                        tasks: appData.tasks
                     })
                 });
                 if (!response.ok) {
@@ -1081,6 +1087,11 @@
         // Überschreibt saveData für zuverlässige lokale Persistenz + optionalen Echtzeit-Sync
         window.saveData = async function saveData() {
             writeLocalCache(appData);
+            if (typeof window.pushHerdChangesToExternalBackend === 'function') {
+                await window.pushHerdChangesToExternalBackend({ action: 'STATE_SYNC' });
+            } else {
+                await pushHerdChangesToExternalBackend({ action: 'STATE_SYNC' });
+            }
             if (!db || !activeUserId) return true;
             try {
                 const docRef = getSharedDocRef();
@@ -1101,7 +1112,20 @@
 
         window.persistHerdChange = async function persistHerdChange(changeMeta = {}) {
             writeLocalCache(appData);
-            await window.saveData();
+            if (db && activeUserId) {
+                try {
+                    const docRef = getSharedDocRef();
+                    await setDoc(docRef, {
+                        settings: appData.settings,
+                        animals: appData.animals,
+                        treatments: appData.treatments,
+                        tasks: appData.tasks,
+                        workspaceCode: activeWorkspaceCode,
+                        updatedBy: activeUserId,
+                        updatedAt: new Date().toISOString()
+                    });
+                } catch (err) {}
+            }
             const extResult = await pushHerdChangesToExternalBackend(changeMeta);
             if (extResult.sent && !extResult.ok) {
                 showToast('Lokal & im Betriebsspeicher gesichert (externe API aktuell nicht erreichbar).', 'error');
@@ -1109,6 +1133,28 @@
             }
             return true;
         };
+
+        function applyExternalBackendPayload(payload) {
+            if (!payload || typeof payload !== 'object') return false;
+            let changed = false;
+            if (Array.isArray(payload.animals)) {
+                appData.animals = payload.animals;
+                changed = true;
+            }
+            if (Array.isArray(payload.treatments)) {
+                appData.treatments = payload.treatments;
+                changed = true;
+            }
+            if (Array.isArray(payload.tasks)) {
+                appData.tasks = payload.tasks;
+                changed = true;
+            }
+            if (changed) {
+                writeLocalCache(appData);
+                refreshActiveView();
+            }
+            return changed;
+        }
 
         window.applySharedWorkspace = async function applySharedWorkspace() {
             const input = document.getElementById('set-shared-workspace');
@@ -1118,12 +1164,8 @@
             try {
                 localStorage.setItem(WORKSPACE_PREF_KEY, nextCode);
             } catch (e) {}
-            const apiAnimals = await fetchHerdFromExternalBackend();
-            if (Array.isArray(apiAnimals)) {
-                appData.animals = apiAnimals;
-                writeLocalCache(appData);
-                refreshActiveView();
-            }
+            const apiPayload = await fetchHerdFromExternalBackend();
+            applyExternalBackendPayload(apiPayload);
             subscribeToSharedWorkspace();
             showToast(`Mit gemeinsamem Betrieb "${nextCode}" verbunden.`);
         };
@@ -1136,44 +1178,8 @@
                 refreshActiveView();
             }
 
-            const apiAnimals = await fetchHerdFromExternalBackend();
-            if (Array.isArray(apiAnimals)) {
-                appData.animals = apiAnimals;
-                writeLocalCache(appData);
-                refreshActiveView();
-            }
-
-            try {
-                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-                    setSyncStatusUI(getBackendEndpointUrl() ? `API aktiv (${activeWorkspaceCode})` : `Lokal gespeichert (${activeWorkspaceCode})`, false);
-                    return;
-                }
-                const firebaseConfig = JSON.parse(__firebase_config);
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
-
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-
-                onAuthStateChanged(auth, (user) => {
-                    if (!user) return;
-                    activeUserId = user.uid;
-                    isCloudReady = true;
-                    setSyncStatusUI(`Live verbunden (${activeWorkspaceCode})`);
-                    subscribeToSharedWorkspace();
-                });
-            } catch (err) {
-                setSyncStatusUI(getBackendEndpointUrl() ? `API-Modus (${activeWorkspaceCode})` : `Lokal gespeichert (${activeWorkspaceCode})`, false);
-            }
-        }
-
-        // Nach dem Laden der Optionen-Seite aktuellen Betriebscode & Nutzer-ID anzeigen
-        const originalLoadSettingsForm = window.loadSettingsForm;
-        window.loadSettingsForm = function() {
+            const apiPayload = await fetchHerdFromExternalBackend();
+            applyExternalBackendPayload(apiPayload);
             if (typeof originalLoadSettingsForm === 'function') originalLoadSettingsForm();
             const wsInput = document.getElementById('set-shared-workspace');
             if (wsInput) wsInput.value = activeWorkspaceCode;
