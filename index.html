@@ -1137,6 +1137,13 @@
         function applyExternalBackendPayload(payload) {
             if (!payload || typeof payload !== 'object') return false;
             let changed = false;
+            if (payload.settings && typeof payload.settings === 'object') {
+                appData.settings = normalizeLoadedPayload({
+                    ...appData,
+                    settings: payload.settings
+                }).settings;
+                changed = true;
+            }
             if (Array.isArray(payload.animals)) {
                 appData.animals = payload.animals;
                 changed = true;
@@ -1171,15 +1178,18 @@
         };
 
         async function initCloudSync() {
-            // Zuerst zwischengespeicherte Daten & externe API laden, damit Reloads sofort aktuell sind
-            const cached = readLocalCache();
-            if (cached) {
-                appData = normalizeLoadedPayload(cached);
-                refreshActiveView();
+            // Beim Aufrufen zuerst alle Daten aus dem Backend laden und vorrangig übernehmen
+            const apiPayload = await fetchHerdFromExternalBackend();
+            const hasBackendData = applyExternalBackendPayload(apiPayload);
+
+            if (!hasBackendData) {
+                const cached = readLocalCache();
+                if (cached) {
+                    appData = normalizeLoadedPayload(cached);
+                    refreshActiveView();
+                }
             }
 
-            const apiPayload = await fetchHerdFromExternalBackend();
-            applyExternalBackendPayload(apiPayload);
             if (typeof originalLoadSettingsForm === 'function') originalLoadSettingsForm();
             const wsInput = document.getElementById('set-shared-workspace');
             if (wsInput) wsInput.value = activeWorkspaceCode;
@@ -2038,6 +2048,7 @@
 
             appData.animals = appData.animals.filter(a => a.id !== deletedId);
             appData.treatments = appData.treatments.filter(t => t.animalId !== deletedId);
+            // Alle Aufgaben des gelöschten Tiers entfernen (offene/fällige sowie erledigte)
             appData.tasks = appData.tasks.filter(t => t.animalId !== deletedId);
 
             if (typeof window.persistHerdChange === 'function') {
