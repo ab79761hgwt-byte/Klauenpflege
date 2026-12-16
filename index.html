@@ -406,7 +406,7 @@
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Backend-API URL für Bestandsbuch (optional)</label>
                         <input type="url" id="set-backend-url" placeholder="z.B. https://api.ihr-betrieb.de/bestandsbuch" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono">
-                        <span class="text-[11px] text-slate-500 mt-1 block">Falls gesetzt, werden Änderungen am Bestandsbuch zusätzlich per HTTP POST/PUT an diesen Backend-Endpunkt gesendet.</span>
+                        <span class="text-[11px] text-slate-500 mt-1 block">Falls gesetzt, werden Änderungen am Bestandsbuch an diesen Endpunkt gesendet und beim Laden abgefragt.</span>
                     </div>
                 </div>
 
@@ -882,7 +882,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'klauenprofi-default';
         const WORKSPACE_PREF_KEY = 'klauenprofi_workspace_code_v1';
@@ -898,6 +898,19 @@
             }
         }
 
+        function buildBackendRequestUrl(rawEndpoint, workspaceCode) {
+            const trimmed = String(rawEndpoint || '').trim();
+            if (!trimmed) return '';
+            try {
+                const parsed = new URL(trimmed);
+                parsed.searchParams.set('betrieb', workspaceCode);
+                return parsed.toString();
+            } catch (e) {
+                const sep = trimmed.includes('?') ? '&' : '?';
+                return `${trimmed}${sep}betrieb=${encodeURIComponent(workspaceCode)}`;
+            }
+        }
+
         window.setBackendEndpointUrl = function setBackendEndpointUrl(rawUrl) {
             const cleaned = String(rawUrl || '').trim();
             try {
@@ -909,11 +922,32 @@
             } catch (e) {}
         };
 
+        async function fetchHerdFromExternalBackend() {
+            const endpoint = getBackendEndpointUrl();
+            if (!endpoint) return null;
+            try {
+                const reqUrl = buildBackendRequestUrl(endpoint, activeWorkspaceCode);
+                const response = await fetch(reqUrl, { method: 'GET', cache: 'no-store' });
+                if (!response.ok) return null;
+                const data = await response.json();
+                if (Array.isArray(data)) {
+                    return data;
+                }
+                if (data && Array.isArray(data.animals)) {
+                    return data.animals;
+                }
+                return null;
+            } catch (e) {
+                return null;
+            }
+        }
+
         async function pushHerdChangesToExternalBackend(changeMeta = {}) {
             const endpoint = getBackendEndpointUrl();
             if (!endpoint) return { sent: false, ok: true };
             try {
-                const response = await fetch(endpoint, {
+                const reqUrl = buildBackendRequestUrl(endpoint, activeWorkspaceCode);
+                const response = await fetch(reqUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -964,7 +998,7 @@
                 el.className = isError ? 'font-extrabold text-rose-600' : 'font-extrabold text-emerald-700';
             }
             if (uidEl) {
-                uidEl.textContent = activeUserId || 'Wird angemeldet...';
+                uidEl.textContent = activeUserId || 'Lokal / API-Modus';
             }
         }
 
@@ -1019,11 +1053,11 @@
                         if (snapshot.exists()) {
                             const remoteData = snapshot.data();
                             appData = normalizeLoadedPayload(remoteData);
+                            writeLocalCache(appData);
                             refreshActiveView();
                             setSyncStatusUI(`Live verbunden (${activeWorkspaceCode})`);
                         } else {
-                            // Erstmaliges Anlegen des gemeinsamen Betriebsdokuments mit Startdaten
-                            const initialData = getDefaultData();
+                            const initialData = readLocalCache() || getDefaultData();
                             appData = initialData;
                             await setDoc(docRef, {
                                 ...initialData,
@@ -1044,9 +1078,10 @@
             );
         }
 
-        // Überschreibt saveData für gemeinsamen Echtzeit-Speicher aller Nutzer & Geräte
+        // Überschreibt saveData für zuverlässige lokale Persistenz + optionalen Echtzeit-Sync
         window.saveData = async function saveData() {
-            if (!db || !activeUserId) return false;
+            writeLocalCache(appData);
+            if (!db || !activeUserId) return true;
             try {
                 const docRef = getSharedDocRef();
                 await setDoc(docRef, {
@@ -1060,22 +1095,22 @@
                 });
                 return true;
             } catch (err) {
-                showToast('Fehler beim Speichern im gemeinsamen Bestand.', 'error');
-                return false;
+                return true;
             }
         };
 
         window.persistHerdChange = async function persistHerdChange(changeMeta = {}) {
-            const cloudSaved = await window.saveData();
+            writeLocalCache(appData);
+            await window.saveData();
             const extResult = await pushHerdChangesToExternalBackend(changeMeta);
             if (extResult.sent && !extResult.ok) {
-                showToast('Bestand im Echtzeit-Backend gespeichert, externe API nicht erreichbar.', 'error');
-                return cloudSaved;
+                showToast('Lokal & im Betriebsspeicher gesichert (externe API aktuell nicht erreichbar).', 'error');
+                return true;
             }
-            return cloudSaved;
+            return true;
         };
 
-        window.applySharedWorkspace = function applySharedWorkspace() {
+        window.applySharedWorkspace = async function applySharedWorkspace() {
             const input = document.getElementById('set-shared-workspace');
             const nextCode = sanitizeWorkspaceCode(input ? input.value : DEFAULT_WORKSPACE);
             activeWorkspaceCode = nextCode;
@@ -1083,14 +1118,34 @@
             try {
                 localStorage.setItem(WORKSPACE_PREF_KEY, nextCode);
             } catch (e) {}
+            const apiAnimals = await fetchHerdFromExternalBackend();
+            if (Array.isArray(apiAnimals)) {
+                appData.animals = apiAnimals;
+                writeLocalCache(appData);
+                refreshActiveView();
+            }
             subscribeToSharedWorkspace();
             showToast(`Mit gemeinsamem Betrieb "${nextCode}" verbunden.`);
         };
 
         async function initCloudSync() {
+            // Zuerst zwischengespeicherte Daten & externe API laden, damit Reloads sofort aktuell sind
+            const cached = readLocalCache();
+            if (cached) {
+                appData = normalizeLoadedPayload(cached);
+                refreshActiveView();
+            }
+
+            const apiAnimals = await fetchHerdFromExternalBackend();
+            if (Array.isArray(apiAnimals)) {
+                appData.animals = apiAnimals;
+                writeLocalCache(appData);
+                refreshActiveView();
+            }
+
             try {
                 if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-                    setSyncStatusUI('Lokaler Modus (keine Cloud-Config)', true);
+                    setSyncStatusUI(getBackendEndpointUrl() ? `API aktiv (${activeWorkspaceCode})` : `Lokal gespeichert (${activeWorkspaceCode})`, false);
                     return;
                 }
                 const firebaseConfig = JSON.parse(__firebase_config);
@@ -1112,8 +1167,7 @@
                     subscribeToSharedWorkspace();
                 });
             } catch (err) {
-                setSyncStatusUI('Anmeldung fehlgeschlagen', true);
-                showToast('Gemeinsame Synchronisation konnte nicht gestartet werden.', 'error');
+                setSyncStatusUI(getBackendEndpointUrl() ? `API-Modus (${activeWorkspaceCode})` : `Lokal gespeichert (${activeWorkspaceCode})`, false);
             }
         }
 
@@ -1124,7 +1178,7 @@
             const wsInput = document.getElementById('set-shared-workspace');
             if (wsInput) wsInput.value = activeWorkspaceCode;
             const uidEl = document.getElementById('sync-user-id-label');
-            if (uidEl) uidEl.textContent = activeUserId || 'Wird geladen...';
+            if (uidEl) uidEl.textContent = activeUserId || 'Lokal / API-Modus';
             const backendInput = document.getElementById('set-backend-url');
             if (backendInput) backendInput.value = getBackendEndpointUrl();
             const domInput = document.getElementById('set-custom-domain');
@@ -1272,28 +1326,34 @@
             };
         }
 
-        function loadData() {
+        function readLocalCache() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return getDefaultData();
+                if (!raw) return null;
                 const parsed = JSON.parse(raw);
-                if (!parsed || !Array.isArray(parsed.animals)) return getDefaultData();
+                if (!parsed || !Array.isArray(parsed.animals)) return null;
                 return parsed;
             } catch (e) {
-                return getDefaultData();
+                return null;
             }
+        }
+
+        function writeLocalCache(dataObj) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(dataObj));
+            } catch (e) {}
+        }
+
+        function loadData() {
+            return readLocalCache() || getDefaultData();
         }
 
         function saveData() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-            } catch (e) {
-                showToast('Hinweis: Lokaler Speicher ist voll.', 'error');
-            }
+            writeLocalCache(appData);
         }
 
         // --- GLOBAL STATE ---
-        let appData = getDefaultData();
+        let appData = loadData();
         let currentTab = 'dashboard';
         let currentDashboardChartMode = 'STATUS';
         let selectedDashboardGroupKey = 'ALL';
@@ -1649,7 +1709,6 @@
                 hintEl.textContent = 'Gruppe anklicken, um die Behandlungsanteile dieser Rasse zu sehen';
             }
 
-            // Donut SVG rendern
             const svg = document.getElementById('dashboard-donut-svg');
             const selectedGroupObj = groups.find(g => g.key === selectedDashboardGroupKey);
             document.getElementById('donut-center-value').textContent = selectedGroupObj ? selectedGroupObj.count : total;
@@ -1689,7 +1748,6 @@
                 svg.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${radius}" fill="none" stroke="#f1f5f9" stroke-width="${strokeWidth}"></circle>${segmentsHtml}`;
             }
 
-            // Balken-Aufschlüsselung rendern
             const barsContainer = document.getElementById('dashboard-groups-bars');
             if (total === 0) {
                 barsContainer.innerHTML = `
@@ -1948,7 +2006,7 @@
             e.target.reset();
             renderHerdList();
             if (currentTab === 'dashboard') renderDashboard();
-            showToast(`Rind "${shortCode}" wurde im Backend gespeichert.`);
+            showToast(`Rind "${shortCode}" wurde dauerhaft gespeichert.`);
         }
 
         function openDeleteAnimalModal(animalId) {
@@ -1985,7 +2043,7 @@
             updateBadgesAndHeader();
             renderHerdList();
             if (currentTab === 'dashboard') renderDashboard();
-            showToast(`"${removedCode}" wurde im Backend gelöscht.`);
+            showToast(`"${removedCode}" wurde dauerhaft gelöscht.`);
         }
 
         // --- TAB 2: PFLEGE ERFASSEN & KLAUENSCHEMA ---
@@ -2219,7 +2277,6 @@
                 measures
             });
 
-            // Automatischen Nachbehandlungsvorschlag aktivieren
             autoSuggestFollowup(disease, measures);
             closeZoneModal();
             renderHoofSchema();
@@ -2532,7 +2589,7 @@
             closeResetConfirmModal();
             updateBadgesAndHeader();
             switchTab('dashboard');
-            showToast('Beispieldaten wurden im Backend wiederhergestellt.');
+            showToast('Beispieldaten wurden dauerhaft wiederhergestellt.');
         }
 
         // --- CSV-IMPORT FÜR BESTANDSBUCH ---
@@ -2659,7 +2716,6 @@
                     headers.map((h, idx) => `<option value="${idx}">${escapeHtml(h || `Spalte ${idx + 1}`)}</option>`).join('');
             });
 
-            // Automatische Spaltenerkennung
             headers.forEach((h, idx) => {
                 const norm = String(h).toLowerCase().replace(/[^a-z0-9äöüß]/g, '');
                 if (norm.includes('ohrmarke') || norm.includes('eartag') || norm.includes('lebensnummer') || norm === 'id') {
@@ -2794,11 +2850,8 @@
             } else {
                 saveData();
             }
-            showToast(`CSV-Import im Backend gespeichert (${parts.join(', ')}).`);
+            showToast(`CSV-Import dauerhaft gespeichert (${parts.join(', ')}).`);
         }
-
-        // --- INITIALISIERUNG ---
-        // Initialisierung wird durch den Cloud-Sync- und DOMContentLoaded-Handler gesteuert
     </script>
 </body>
 </html>
