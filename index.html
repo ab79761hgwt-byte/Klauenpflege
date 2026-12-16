@@ -987,7 +987,13 @@
         function getSavedWorkspaceCode() {
             try {
                 const fromUrl = new URLSearchParams(window.location.search).get('betrieb');
-                if (fromUrl) return sanitizeWorkspaceCode(fromUrl);
+                if (fromUrl) {
+                    const sanitized = sanitizeWorkspaceCode(fromUrl);
+                    try {
+                        localStorage.setItem(WORKSPACE_PREF_KEY, sanitized);
+                    } catch (e) {}
+                    return sanitized;
+                }
                 return sanitizeWorkspaceCode(localStorage.getItem(WORKSPACE_PREF_KEY) || DEFAULT_WORKSPACE);
             } catch (e) {
                 return DEFAULT_WORKSPACE;
@@ -1047,96 +1053,33 @@
             };
         }
 
-        function subscribeToSharedWorkspace() {
-            if (unsubscribeSnapshot) {
-                unsubscribeSnapshot();
-                unsubscribeSnapshot = null;
+        function syncSettingsInputsFromStorage() {
+            const backendInput = document.getElementById('set-backend-url');
+            if (backendInput) {
+                backendInput.value = getBackendEndpointUrl();
             }
-            if (!db || !activeUserId) return;
-
-            const docRef = getSharedDocRef();
-            setSyncStatusUI(`Live-Sync (${activeWorkspaceCode})`);
-
-            unsubscribeSnapshot = onSnapshot(
-                docRef,
-                async (snapshot) => {
-                    try {
-                        if (snapshot.exists()) {
-                            const remoteData = snapshot.data();
-                            appData = normalizeLoadedPayload(remoteData);
-                            writeLocalCache(appData);
-                            refreshActiveView();
-                            setSyncStatusUI(`Live verbunden (${activeWorkspaceCode})`);
-                        } else {
-                            const initialData = readLocalCache() || getDefaultData();
-                            appData = initialData;
-                            await setDoc(docRef, {
-                                ...initialData,
-                                workspaceCode: activeWorkspaceCode,
-                                updatedBy: activeUserId,
-                                updatedAt: new Date().toISOString()
-                            });
-                            refreshActiveView();
-                            setSyncStatusUI(`Live verbunden (${activeWorkspaceCode})`);
-                        }
-                    } catch (err) {
-                        setSyncStatusUI('Sync-Fehler beim Lesen', true);
-                    }
-                },
-                () => {
-                    setSyncStatusUI('Verbindung unterbrochen', true);
-                }
-            );
-        }
-
-        // Überschreibt saveData für zuverlässige lokale Persistenz + optionalen Echtzeit-Sync
-        window.saveData = async function saveData() {
-            writeLocalCache(appData);
-            if (typeof window.pushHerdChangesToExternalBackend === 'function') {
-                await window.pushHerdChangesToExternalBackend({ action: 'STATE_SYNC' });
-            } else {
-                await pushHerdChangesToExternalBackend({ action: 'STATE_SYNC' });
+            const wsInput = document.getElementById('set-shared-workspace');
+            if (wsInput) {
+                wsInput.value = activeWorkspaceCode;
             }
-            if (!db || !activeUserId) return true;
-            try {
-                const docRef = getSharedDocRef();
-                await setDoc(docRef, {
-                    settings: appData.settings,
-                    animals: appData.animals,
-                    treatments: appData.treatments,
-                    tasks: appData.tasks,
-                    workspaceCode: activeWorkspaceCode,
-                    updatedBy: activeUserId,
-                    updatedAt: new Date().toISOString()
-                });
-                return true;
-            } catch (err) {
-                return true;
+            const uidEl = document.getElementById('sync-user-id-label');
+            if (uidEl) {
+                uidEl.textContent = activeUserId || 'Lokal / API-Modus';
             }
-        };
-
-        window.persistHerdChange = async function persistHerdChange(changeMeta = {}) {
-            writeLocalCache(appData);
-            if (db && activeUserId) {
+            const domInput = document.getElementById('set-custom-domain');
+            if (domInput && !domInput.value) {
                 try {
-                    const docRef = getSharedDocRef();
-                    await setDoc(docRef, {
-                        settings: appData.settings,
-                        animals: appData.animals,
-                        treatments: appData.treatments,
-                        tasks: appData.tasks,
-                        workspaceCode: activeWorkspaceCode,
-                        updatedBy: activeUserId,
-                        updatedAt: new Date().toISOString()
-                    });
-                } catch (err) {}
+                    const savedDom = localStorage.getItem(DOMAIN_PREF_KEY) || '';
+                    if (savedDom) domInput.value = savedDom;
+                } catch (e) {}
             }
-            const extResult = await pushHerdChangesToExternalBackend(changeMeta);
-            if (extResult.sent && !extResult.ok) {
-                showToast('Lokal & im Betriebsspeicher gesichert (externe API aktuell nicht erreichbar).', 'error');
-                return true;
+            if (typeof window.updateDomainShareLink === 'function') {
+                window.updateDomainShareLink();
+            }
+        }
         function applyExternalBackendPayload(payload, replaceLocalCache = false) {
             if (!payload || typeof payload !== 'object') return false;
+            const preservedBackendUrl = getBackendEndpointUrl();
             let changed = false;
             if (payload.settings && typeof payload.settings === 'object') {
                 appData.settings = normalizeLoadedPayload({
@@ -1157,31 +1100,16 @@
                 appData.tasks = payload.tasks;
                 changed = true;
             }
+            if (preservedBackendUrl && !getBackendEndpointUrl()) {
+                window.setBackendEndpointUrl(preservedBackendUrl);
+            }
             if (changed) {
-                if (replaceLocalCache) {
-                    writeLocalCache(appData);
-                } else {
-                    writeLocalCache(appData);
-                }
+                writeLocalCache(appData);
                 refreshActiveView();
+                syncSettingsInputsFromStorage();
             }
             return changed;
         }
-
-        window.applySharedWorkspace = async function applySharedWorkspace() {
-            const input = document.getElementById('set-shared-workspace');
-            const nextCode = sanitizeWorkspaceCode(input ? input.value : DEFAULT_WORKSPACE);
-            activeWorkspaceCode = nextCode;
-            if (input) input.value = nextCode;
-            try {
-                localStorage.setItem(WORKSPACE_PREF_KEY, nextCode);
-            } catch (e) {}
-            const apiPayload = await fetchHerdFromExternalBackend();
-            applyExternalBackendPayload(apiPayload);
-            subscribeToSharedWorkspace();
-            showToast(`Mit gemeinsamem Betrieb "${nextCode}" verbunden.`);
-        };
-
         async function initCloudSync() {
             // Beim Aufrufen / Reload zuerst Daten aus dem Backend laden und lokale Daten ersetzen
             const apiPayload = await fetchHerdFromExternalBackend();
@@ -1196,177 +1124,7 @@
             }
 
             if (typeof originalLoadSettingsForm === 'function') originalLoadSettingsForm();
-            const wsInput = document.getElementById('set-shared-workspace');
-            if (wsInput) wsInput.value = activeWorkspaceCode;
-            const uidEl = document.getElementById('sync-user-id-label');
-            if (uidEl) uidEl.textContent = activeUserId || 'Lokal / API-Modus';
-            const backendInput = document.getElementById('set-backend-url');
-            if (backendInput) backendInput.value = getBackendEndpointUrl();
-            const domInput = document.getElementById('set-custom-domain');
-            if (domInput && !domInput.value) {
-                try {
-                    const savedDom = localStorage.getItem(DOMAIN_PREF_KEY) || '';
-                    if (savedDom) domInput.value = savedDom;
-                } catch (e) {}
-            }
-            if (typeof window.updateDomainShareLink === 'function') {
-                window.updateDomainShareLink();
-            }
-        };
-
-        window.addEventListener('DOMContentLoaded', () => {
-            const wsInput = document.getElementById('set-shared-workspace');
-            if (wsInput) wsInput.value = activeWorkspaceCode;
-            updateBadgesAndHeader();
-            switchTab('dashboard');
-            initCloudSync();
-        });
-    </script>
-    <script>
-        const STORAGE_KEY = 'klauenprofi_data_v2';
-
-        function getRelativeDateStr(offsetDays) {
-            const d = new Date();
-            d.setDate(d.getDate() + offsetDays);
-            const year = d.getFullYear();
-            const month = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
-        }
-
-        function formatDateDE(isoStr) {
-            if (!isoStr || !isoStr.includes('-')) return isoStr || '–';
-            const parts = isoStr.split('-');
-            if (parts.length !== 3) return isoStr;
-            return `${parts[2]}.${parts[1]}.${parts[0]}`;
-        }
-
-        // Formatiert die letzten 5 Ziffern einer Ohrmarke als "XX XXX"
-        function getLastFiveFormatted(earTag) {
-            const digits = String(earTag || '').replace(/\D/g, '');
-            if (!digits) return String(earTag || '').trim() || '–';
-            const lastFive = digits.slice(-5).padStart(5, '0');
-            return `${lastFive.slice(0, 2)} ${lastFive.slice(2, 5)}`;
-        }
-
-        function getAnimalDisplayLabel(animal) {
-            const code = getLastFiveFormatted(animal.earTag);
-            return animal.barnNum ? `${code} (HB ${animal.barnNum})` : code;
-        }
-
-        function getDefaultData() {
-            return {
-                settings: {
-                    farmName: 'Milchviehbetrieb Sonnengrund',
-                    defaultPractitioner: 'M. Weber (Klauenpfleger)',
-                    intervals: {
-                        bandage: 4,
-                        block: 28,
-                        dd: 7,
-                        ulcer: 14
-                    }
-                },
-                animals: [
-                    { id: 'cow-1', earTag: 'DE 08 341 88210', name: 'Berta', barnNum: '101', breed: 'Fleckvieh', birthDate: '2021-03-14', lactation: 3 },
-                    { id: 'cow-2', earTag: 'DE 08 341 88245', name: 'Hanni', barnNum: '104', breed: 'Fleckvieh', birthDate: '2022-08-21', lactation: 2 },
-                    { id: 'cow-3', earTag: 'DE 08 341 89012', name: 'Resi', barnNum: '112', breed: 'Holstein-Schwarzbunt', birthDate: '2023-02-10', lactation: 1 },
-                    { id: 'cow-4', earTag: 'DE 08 341 87990', name: 'Bella', barnNum: '118', breed: 'Fleckvieh', birthDate: '2019-11-05', lactation: 4 },
-                    { id: 'cow-5', earTag: 'DE 08 341 89104', name: 'Leni', barnNum: '121', breed: 'Braunvieh', birthDate: '2024-01-19', lactation: 0 },
-                    { id: 'cow-6', earTag: 'DE 08 341 88402', name: 'Maja', barnNum: '125', breed: 'Fleckvieh', birthDate: '2021-09-30', lactation: 3 }
-                ],
-                treatments: [
-                    {
-                        id: 'tr-1',
-                        animalId: 'cow-1',
-                        date: getRelativeDateStr(-5),
-                        practitioner: 'M. Weber (Klauenpfleger)',
-                        routineTrim: true,
-                        notes: 'Sohlengeschwür hinten rechts außen ausgeschnitten, Klotz auf Innenklaue geklebt.',
-                        findings: [
-                            { limb: 'HR', zone: 'AK', disease: 'Sohlengeschwür (Rusterholz)', severity: 2, measures: ['Defekt ausgeschnitten', 'Klotz geklebt', 'Verband angelegt'] }
-                        ]
-                    },
-                    {
-                        id: 'tr-2',
-                        animalId: 'cow-2',
-                        date: getRelativeDateStr(-3),
-                        practitioner: 'M. Weber (Klauenpfleger)',
-                        routineTrim: true,
-                        notes: 'Akuter Mortellaro im Zwischenklauenspalt hinten links mit Salicylsäure-Verband versorgt.',
-                        findings: [
-                            { limb: 'HL', zone: 'ZKS', disease: 'Mortellaro (DD M2 - akut)', severity: 2, measures: ['Verband angelegt', 'Salicylsäure / Spray'] }
-                        ]
-                    },
-                    {
-                        id: 'tr-3',
-                        animalId: 'cow-3',
-                        date: getRelativeDateStr(-18),
-                        practitioner: 'M. Weber (Klauenpfleger)',
-                        routineTrim: true,
-                        notes: 'Routineschnitt ohne Befund, sehr gute Hornqualität.',
-                        findings: []
-                    },
-                    {
-                        id: 'tr-4',
-                        animalId: 'cow-4',
-                        date: getRelativeDateStr(-12),
-                        practitioner: 'M. Weber (Klauenpfleger)',
-                        routineTrim: true,
-                        notes: 'Weiße-Linie-Defekt vorne links außen ausgeschnitten.',
-                        findings: [
-                            { limb: 'VL', zone: 'AK', disease: 'Weiße-Linie-Defekt', severity: 1, measures: ['Defekt ausgeschnitten'] }
-                        ]
-                    }
-                ],
-                tasks: [
-                    {
-                        id: 'task-1',
-                        animalId: 'cow-1',
-                        treatmentId: 'tr-1',
-                        title: 'Verband abnehmen (HR AK – Sohlengeschwür)',
-                        dueDate: getRelativeDateStr(-1),
-                        status: 'OPEN'
-                    },
-                    {
-                        id: 'task-2',
-                        animalId: 'cow-1',
-                        treatmentId: 'tr-1',
-                        title: 'Klotzkontrolle / Klotz abnehmen (HR IK)',
-                        dueDate: getRelativeDateStr(23),
-                        status: 'OPEN'
-                    },
-                    {
-                        id: 'task-3',
-                        animalId: 'cow-2',
-                        treatmentId: 'tr-2',
-                        title: 'Salicylsäure-Verband wechseln (HL ZKS – Mortellaro)',
-                        dueDate: getRelativeDateStr(1),
-                        status: 'OPEN'
-                    }
-                ]
-            };
-        }
-
-        function readLocalCache() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return null;
-                const parsed = JSON.parse(raw);
-                if (!parsed || !Array.isArray(parsed.animals)) return null;
-                return parsed;
-            } catch (e) {
-                return null;
-            }
-        }
-
-        function writeLocalCache(dataObj) {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(dataObj));
-            } catch (e) {}
-        }
-
-        function loadData() {
-            return readLocalCache() || getDefaultData();
+            syncSettingsInputsFromStorage();
         }
 
         function saveData() {
@@ -2506,6 +2264,10 @@
             document.getElementById('set-int-block').value = appData.settings.intervals.block || 28;
             document.getElementById('set-int-dd').value = appData.settings.intervals.dd || 7;
             document.getElementById('set-int-ulcer').value = appData.settings.intervals.ulcer || 14;
+            const backendInput = document.getElementById('set-backend-url');
+            if (backendInput && typeof getBackendEndpointUrl === 'function') {
+                backendInput.value = getBackendEndpointUrl();
+            }
             updateDomainShareLink();
         }
 
