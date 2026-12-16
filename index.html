@@ -931,13 +931,18 @@
                 if (!response.ok) return null;
                 const data = await response.json();
                 if (Array.isArray(data)) {
-                    return { animals: data };
+                    return { animals: data, hasData: true };
                 }
                 if (data && typeof data === 'object') {
+                    const hasAnimals = Array.isArray(data.animals);
+                    const hasTreatments = Array.isArray(data.treatments);
+                    const hasTasks = Array.isArray(data.tasks);
+                    const hasAnyData = Boolean(data.updatedAt) || hasAnimals || hasTreatments || hasTasks;
                     return {
-                        animals: Array.isArray(data.animals) ? data.animals : null,
-                        treatments: Array.isArray(data.treatments) ? data.treatments : null,
-                        tasks: Array.isArray(data.tasks) ? data.tasks : null
+                        animals: hasAnimals ? data.animals : null,
+                        treatments: hasTreatments ? data.treatments : null,
+                        tasks: hasTasks ? data.tasks : null,
+                        hasData: hasAnyData
                     };
                 }
                 return null;
@@ -1130,11 +1135,7 @@
             if (extResult.sent && !extResult.ok) {
                 showToast('Lokal & im Betriebsspeicher gesichert (externe API aktuell nicht erreichbar).', 'error');
                 return true;
-            }
-            return true;
-        };
-
-        function applyExternalBackendPayload(payload) {
+        function applyExternalBackendPayload(payload, replaceLocalCache = false) {
             if (!payload || typeof payload !== 'object') return false;
             let changed = false;
             if (payload.settings && typeof payload.settings === 'object') {
@@ -1157,7 +1158,11 @@
                 changed = true;
             }
             if (changed) {
-                writeLocalCache(appData);
+                if (replaceLocalCache) {
+                    writeLocalCache(appData);
+                } else {
+                    writeLocalCache(appData);
+                }
                 refreshActiveView();
             }
             return changed;
@@ -1178,9 +1183,9 @@
         };
 
         async function initCloudSync() {
-            // Beim Aufrufen zuerst alle Daten aus dem Backend laden und vorrangig übernehmen
+            // Beim Aufrufen / Reload zuerst Daten aus dem Backend laden und lokale Daten ersetzen
             const apiPayload = await fetchHerdFromExternalBackend();
-            const hasBackendData = applyExternalBackendPayload(apiPayload);
+            const hasBackendData = Boolean(apiPayload && apiPayload.hasData) && applyExternalBackendPayload(apiPayload, true);
 
             if (!hasBackendData) {
                 const cached = readLocalCache();
@@ -2360,10 +2365,14 @@
                 });
             }
 
-            saveData();
+            if (typeof window.persistHerdChange === 'function') {
+                window.persistHerdChange({ action: 'SAVE_CARE_RECORD', animalId, treatmentId });
+            } else {
+                saveData();
+            }
             updateBadgesAndHeader();
             resetCareForm();
-            showToast('Klauenpflege wurde gespeichert!');
+            showToast('Klauenpflege wurde gespeichert & ans Backend gesendet!');
             switchTab('herd');
         }
 
@@ -2445,10 +2454,33 @@
             const task = appData.tasks.find(t => t.id === taskId);
             if (!task) return;
             task.status = 'DONE';
-            saveData();
+            if (typeof window.persistHerdChange === 'function') {
+                window.persistHerdChange({ action: 'COMPLETE_TASK', taskId, animalId: task.animalId });
+            } else {
+                saveData();
+            }
             updateBadgesAndHeader();
             renderTasksList();
-            showToast('Aufgabe als erledigt markiert.');
+            showToast('Aufgabe als erledigt markiert & gespeichert.');
+        }
+
+        function postponeTask(taskId, days) {
+            const task = appData.tasks.find(t => t.id === taskId);
+            if (!task) return;
+            const base = new Date(task.dueDate + 'T00:00:00');
+            base.setDate(base.getDate() + days);
+            const y = base.getFullYear();
+            const m = String(base.getMonth() + 1).padStart(2, '0');
+            const d = String(base.getDate()).padStart(2, '0');
+            task.dueDate = `${y}-${m}-${d}`;
+            if (typeof window.persistHerdChange === 'function') {
+                window.persistHerdChange({ action: 'POSTPONE_TASK', taskId, animalId: task.animalId });
+            } else {
+                saveData();
+            }
+            updateBadgesAndHeader();
+            renderTasksList();
+            showToast(`Termin um ${days} Tage verschoben & gespeichert.`);
         }
 
         function postponeTask(taskId, days) {
