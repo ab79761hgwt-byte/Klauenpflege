@@ -888,7 +888,171 @@
         const WORKSPACE_PREF_KEY = 'klauenprofi_workspace_code_v1';
         const DOMAIN_PREF_KEY = 'klauenprofi_custom_domain_v1';
         const BACKEND_URL_PREF_KEY = 'klauenprofi_backend_url_v1';
+        const LOCAL_CACHE_KEY_PREFIX = 'klauenprofi_cache_v1_';
         const DEFAULT_WORKSPACE = 'SONNENGRUND-HERDE';
+
+        function getLocalCacheKey() {
+            const code = typeof activeWorkspaceCode === 'string' && activeWorkspaceCode
+                ? activeWorkspaceCode
+                : getSavedWorkspaceCode();
+            return `${LOCAL_CACHE_KEY_PREFIX}${code}`;
+        }
+
+        function getDefaultData() {
+            const today = getRelativeDateStr(0);
+            const minus5 = getRelativeDateStr(-5);
+            const minus3 = getRelativeDateStr(-3);
+            const minus18 = getRelativeDateStr(-18);
+            const minus1 = getRelativeDateStr(-1);
+            const plus1 = getRelativeDateStr(1);
+            const plus23 = getRelativeDateStr(23);
+
+            return {
+                settings: {
+                    farmName: 'Milchviehbetrieb Sonnengrund',
+                    defaultPractitioner: 'M. Weber (Klauenpfleger)',
+                    intervals: {
+                        bandage: 4,
+                        block: 28,
+                        dd: 7,
+                        ulcer: 14
+                    }
+                },
+                animals: [
+                    { id: 'cow-1', earTag: 'DE 08 341 88210', name: '88 210', barnNum: '101', breed: 'Fleckvieh', birthDate: '2021-03-14', lactation: 3 },
+                    { id: 'cow-2', earTag: 'DE 08 341 88245', name: '88 245', barnNum: '104', breed: 'Fleckvieh', birthDate: '2022-08-21', lactation: 2 },
+                    { id: 'cow-3', earTag: 'DE 08 341 89012', name: '89 012', barnNum: '112', breed: 'Holstein-Schwarzbunt', birthDate: '2023-02-10', lactation: 1 },
+                    { id: 'cow-4', earTag: 'DE 08 341 87990', name: '87 990', barnNum: '118', breed: 'Fleckvieh', birthDate: '2019-11-05', lactation: 4 },
+                    { id: 'cow-5', earTag: 'DE 08 341 89104', name: '89 104', barnNum: '121', breed: 'Braunvieh', birthDate: '2024-01-19', lactation: 0 },
+                    { id: 'cow-6', earTag: 'DE 08 341 88402', name: '88 402', barnNum: '125', breed: 'Fleckvieh', birthDate: '2021-09-30', lactation: 3 }
+                ],
+                treatments: [
+                    {
+                        id: 'tr-1',
+                        animalId: 'cow-1',
+                        date: minus5,
+                        practitioner: 'M. Weber (Klauenpfleger)',
+                        routineTrim: true,
+                        notes: 'Sohlengeschwür hinten rechts außen ausgeschnitten, Klotz geklebt.',
+                        findings: [
+                            {
+                                limb: 'HR',
+                                zone: 'AK',
+                                disease: 'Sohlengeschwür (Rusterholz)',
+                                severity: 2,
+                                measures: ['Defekt ausgeschnitten', 'Klotz geklebt', 'Verband angelegt']
+                            }
+                        ]
+                    },
+                    {
+                        id: 'tr-2',
+                        animalId: 'cow-2',
+                        date: minus3,
+                        practitioner: 'M. Weber (Klauenpfleger)',
+                        routineTrim: true,
+                        notes: 'Akuter Mortellaro im Zwischenklauenspalt hinten links versorgt.',
+                        findings: [
+                            {
+                                limb: 'HL',
+                                zone: 'ZKS',
+                                disease: 'Mortellaro (DD M2 - akut)',
+                                severity: 2,
+                                measures: ['Verband angelegt', 'Salicylsäure / Spray']
+                            }
+                        ]
+                    },
+                    {
+                        id: 'tr-3',
+                        animalId: 'cow-3',
+                        date: minus18,
+                        practitioner: 'M. Weber (Klauenpfleger)',
+                        routineTrim: true,
+                        notes: 'Routineschnitt ohne Befund.',
+                        findings: []
+                    }
+                ],
+                tasks: [
+                    {
+                        id: 'task-1',
+                        animalId: 'cow-1',
+                        treatmentId: 'tr-1',
+                        title: 'Verband abnehmen (HR AK – Sohlengeschwür)',
+                        dueDate: minus1,
+                        status: 'OPEN'
+                    },
+                    {
+                        id: 'task-2',
+                        animalId: 'cow-1',
+                        treatmentId: 'tr-1',
+                        title: 'Klotzkontrolle / -abnahme (HR AK)',
+                        dueDate: plus23,
+                        status: 'OPEN'
+                    },
+                    {
+                        id: 'task-3',
+                        animalId: 'cow-2',
+                        treatmentId: 'tr-2',
+                        title: 'Salicylsäure-Verband wechseln (HL ZKS – Mortellaro)',
+                        dueDate: plus1,
+                        status: 'OPEN'
+                    }
+                ],
+                _seedDate: today
+            };
+        }
+
+        function readLocalCache() {
+            try {
+                const raw = localStorage.getItem(getLocalCacheKey());
+                if (!raw) return null;
+                return JSON.parse(raw);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function writeLocalCache(dataObj) {
+            try {
+                localStorage.setItem(getLocalCacheKey(), JSON.stringify(dataObj));
+            } catch (e) {}
+        }
+
+        function loadData() {
+            const cached = readLocalCache();
+            if (cached && typeof cached === 'object') {
+                return normalizeLoadedPayload(cached);
+            }
+            return getDefaultData();
+        }
+
+        function getRelativeDateStr(offsetDays) {
+            const d = new Date();
+            d.setDate(d.getDate() + (Number(offsetDays) || 0));
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function formatDateDE(isoDate) {
+            if (!isoDate) return '–';
+            const parts = String(isoDate).split('-');
+            if (parts.length !== 3) return String(isoDate);
+            return `${parts[2]}.${parts[1]}.${parts[0]}`;
+        }
+
+        function getLastFiveFormatted(earTag) {
+            const digits = String(earTag || '').replace(/\D/g, '');
+            if (!digits) return String(earTag || '').trim() || '–';
+            const last5 = digits.slice(-5).padStart(5, '0');
+            return `${last5.slice(0, 2)} ${last5.slice(2, 5)}`;
+        }
+
+        function getAnimalDisplayLabel(animal) {
+            if (!animal) return 'Unbekanntes Tier';
+            const code = getLastFiveFormatted(animal.earTag);
+            return animal.barnNum ? `${code} (HB ${animal.barnNum})` : code;
+        }
 
         function getBackendEndpointUrl() {
             try {
@@ -1077,6 +1241,7 @@
                 window.updateDomainShareLink();
             }
         }
+
         function applyExternalBackendPayload(payload, replaceLocalCache = false) {
             if (!payload || typeof payload !== 'object') return false;
             const preservedBackendUrl = getBackendEndpointUrl();
@@ -1126,6 +1291,38 @@
             if (typeof originalLoadSettingsForm === 'function') originalLoadSettingsForm();
             syncSettingsInputsFromStorage();
         }
+
+        window.persistHerdChange = async function persistHerdChange(changeMeta = {}) {
+            saveData();
+            refreshActiveView();
+            const result = await pushHerdChangesToExternalBackend(changeMeta);
+            if (result.sent && !result.ok) {
+                showToast('Lokal gespeichert – externe Backend-API aktuell nicht erreichbar.', 'error');
+            }
+        };
+
+        window.applySharedWorkspace = async function applySharedWorkspace() {
+            const wsInput = document.getElementById('set-shared-workspace');
+            const nextCode = sanitizeWorkspaceCode(wsInput ? wsInput.value : DEFAULT_WORKSPACE);
+            activeWorkspaceCode = nextCode;
+            try {
+                localStorage.setItem(WORKSPACE_PREF_KEY, nextCode);
+            } catch (e) {}
+            if (wsInput) wsInput.value = nextCode;
+
+            const apiPayload = await fetchHerdFromExternalBackend();
+            if (apiPayload && apiPayload.hasData) {
+                applyExternalBackendPayload(apiPayload, true);
+            } else {
+                const cached = readLocalCache();
+                appData = cached ? normalizeLoadedPayload(cached) : getDefaultData();
+                saveData();
+                refreshActiveView();
+            }
+            syncSettingsInputsFromStorage();
+            setSyncStatusUI(`Verbunden mit ${nextCode}`, false);
+            showToast(`Betriebscode "${nextCode}" aktiv.`);
+        };
 
         function saveData() {
             writeLocalCache(appData);
@@ -2241,21 +2438,6 @@
             showToast(`Termin um ${days} Tage verschoben & gespeichert.`);
         }
 
-        function postponeTask(taskId, days) {
-            const task = appData.tasks.find(t => t.id === taskId);
-            if (!task) return;
-            const base = new Date(task.dueDate + 'T00:00:00');
-            base.setDate(base.getDate() + days);
-            const y = base.getFullYear();
-            const m = String(base.getMonth() + 1).padStart(2, '0');
-            const d = String(base.getDate()).padStart(2, '0');
-            task.dueDate = `${y}-${m}-${d}`;
-            saveData();
-            updateBadgesAndHeader();
-            renderTasksList();
-            showToast(`Termin um ${days} Tage verschoben.`);
-        }
-
         // --- TAB 4: OPTIONEN & EXPORT ---
         function loadSettingsForm() {
             document.getElementById('set-farm-name').value = appData.settings.farmName || '';
@@ -2662,6 +2844,71 @@
                 saveData();
             }
             showToast(`CSV-Import dauerhaft gespeichert (${parts.join(', ')}).`);
+        }
+
+        // Globale Hilfsfunktionen für Inline-Handler bereitstellen
+        Object.assign(window, {
+            switchTab,
+            openFilteredHerd,
+            setDashboardChartMode,
+            selectDashboardGroup,
+            setHerdFilter,
+            renderHerdList,
+            quickStartCareForAnimal,
+            openAnimalDetail,
+            closeAnimalDetailModal,
+            openAddAnimalModal,
+            closeAddAnimalModal,
+            saveNewAnimal,
+            openDeleteAnimalModal,
+            closeDeleteAnimalModal,
+            executeDeleteAnimal,
+            prepareDocForm,
+            filterDocAnimalOptions,
+            deleteFindingIndex,
+            toggleFollowupFields,
+            resetCareForm,
+            openZoneModal,
+            closeZoneModal,
+            removeZoneFinding,
+            saveZoneFinding,
+            saveCareRecord,
+            setTaskFilter,
+            renderTasksList,
+            completeTask,
+            postponeTask,
+            loadSettingsForm,
+            saveCustomDomain,
+            copyDomainShareLink,
+            saveSettings,
+            exportDataCSV,
+            exportDataJSON,
+            openResetConfirmModal,
+            closeResetConfirmModal,
+            executeDataReset,
+            openCsvImportModal,
+            closeCsvImportModal,
+            downloadCsvTemplate,
+            handleCsvDragOver,
+            handleCsvDragLeave,
+            handleCsvDrop,
+            handleCsvFileSelect,
+            parseCsvInput,
+            renderCsvPreview,
+            executeCsvImport
+        });
+
+        // Startinitialisierung nach Laden der DOM-Elemente
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                refreshActiveView();
+                syncSettingsInputsFromStorage();
+                initCloudSync();
+            });
+        } else {
+            refreshActiveView();
+            syncSettingsInputsFromStorage();
+            initCloudSync();
         }
     </script>
 </body>
